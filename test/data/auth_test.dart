@@ -16,6 +16,15 @@ void main() {
     expect([for (final p in (await auth.profiles())!) p.name], ['RWIGEMA', 'IBRAH']);
   });
 
+  test('a signed-in person can set, read back and clear their own avatar', () async {
+    expect((await auth.setAvatar('p:3')).error, isNotNull); // not signed in yet
+    await auth.signIn('4321', name: 'IBRAH');
+    final saved = await auth.setAvatar('p:3');
+    expect({for (final p in saved.profiles!) p.name: p.avatar}, {'RWIGEMA': null, 'IBRAH': 'p:3'});
+    expect({for (final p in (await auth.profiles())!) p.name: p.avatar}['IBRAH'], 'p:3');
+    expect({for (final p in (await auth.setAvatar(null)).profiles!) p.name: p.avatar}['IBRAH'], isNull);
+  });
+
   test('a profile only opens with its own symbols', () async {
     expect((await auth.signIn('1234', name: 'IBRAH')).ok, false);
     expect((await auth.signIn('4321', name: 'IBRAH')).user, 'IBRAH');

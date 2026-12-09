@@ -45,7 +45,7 @@ void main() {
     await pump(5200);
     await tester.tap(find.bySemanticsLabel('Kick off'));
     await pump(1000);
-    expect(find.text('Who is signing in?'), findsOneWidget);
+    expect(find.text("Who's playing?"), findsOneWidget);
     expect(find.bySemanticsLabel('RWIGEMA'), findsOneWidget);
     expect(find.bySemanticsLabel('IBRAH'), findsOneWidget);
     await tester.tap(find.bySemanticsLabel('RWIGEMA'));

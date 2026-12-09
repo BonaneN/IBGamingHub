@@ -20,6 +20,7 @@ class FakeServer implements RemoteApi {
   final people = <String, String>{};
   final categories = ['Electricity', 'Internet', 'Snacks', 'Rent', 'Transport', 'Salaries'];
   int wrongPins = 0;
+  final avatars = <String, String?>{};
   String? valid; // the one token that works
 
   Map<String, Object?> _snapshot(String user) {
@@ -33,6 +34,8 @@ class FakeServer implements RemoteApi {
     };
   }
 
+  Map<String, Object?> _profiles() => {'ok': true, 'profiles': [for (final n in ['RWIGEMA', 'IBRAH']) {'name': n, 'ready': true, 'avatar': avatars[n]}]};
+
   int _t = 0;
 
   @override
@@ -44,7 +47,12 @@ class FakeServer implements RemoteApi {
       return const ApiResponse(ok: false, error: 'The server had a problem. Try again.', code: 'server');
     }
     if (action == 'profiles') {
-      return ApiResponse(ok: true, data: {'ok': true, 'profiles': [for (final n in ['RWIGEMA', 'IBRAH']) {'name': n, 'ready': true}]});
+      return ApiResponse(ok: true, data: _profiles());
+    }
+    if (action == 'set_avatar') {
+      if (valid == null) return const ApiResponse(ok: false, error: 'Please enter your code again.', code: 'auth');
+      avatars[valid!.replaceFirst('token-', '')] = body['avatar'] as String?;
+      return ApiResponse(ok: true, data: _profiles());
     }
     if (action == 'setup') {
       if (body['code'] != setupCode) return const ApiResponse(ok: false, error: 'That setup code is not right, or it has expired.', code: 'invite');
