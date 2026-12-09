@@ -21,6 +21,26 @@ IP_MAX, IP_LOCK_S, ALL_MAX, ALL_LOCK_S = 5, 60, 20, 600
 Result = tuple[int, dict]
 
 
+_PHOTO = {"data:image/jpeg;base64,": b"\xff\xd8", "data:image/png;base64,": b"\x89PNG", "data:image/webp;base64,": b"RIFF"}
+AVATAR_PRESETS = 12
+AVATAR_MAX = 80_000  # characters; the app sends a ~256 px photo, a few tens of KB
+
+
+def valid_avatar(a: str) -> bool:
+    m = re.fullmatch(r"p:(\d{1,2})", a)
+    if m:
+        return int(m.group(1)) < AVATAR_PRESETS
+    if len(a) > AVATAR_MAX:
+        return False
+    for prefix, magic in _PHOTO.items():
+        if a.startswith(prefix):
+            try:
+                return base64.b64decode(a[len(prefix):], validate=True).startswith(magic)
+            except ValueError:
+                return False
+    return False
+
+
 def fail(status: int, code: str, error: str) -> Result:
     return status, {"ok": False, "code": code, "error": error}
 
@@ -287,9 +307,19 @@ class Api:
         return ok()
 
     def profiles(self) -> Result:
-        """Who can sign in: the people on this system, owner first. Names only."""
-        rows = self.db.query("select name, role, pin_hash is not null as ready from users order by (role = 'admin') desc, name")
-        return ok(profiles=[{"name": r["name"], "ready": r["ready"]} for r in rows])
+        """Who can sign in: the people on this system, owner first. Names, readiness and picture only."""
+        rows = self.db.query("select name, role, avatar, pin_hash is not null as ready from users order by (role = 'admin') desc, name")
+        return ok(profiles=[{"name": r["name"], "ready": r["ready"], "avatar": r["avatar"]} for r in rows])
+
+    def set_avatar(self, body: dict, user: dict) -> Result:
+        """Anyone can change their own picture: one of the built-in avatars ("p:3") or a small photo, or none."""
+        a = body.get("avatar")
+        if a in (None, ""):
+            a = None
+        elif not isinstance(a, str) or not valid_avatar(a):
+            return fail(400, "rule", "That picture cannot be used. Pick another.")
+        self.db.query("update users set avatar = %s where name = %s", (a, user["name"]))
+        return self.profiles()
 
     # ---- the one entry point
     def auth(self, body: dict) -> dict | None:
@@ -311,6 +341,8 @@ class Api:
             user = self.auth(body)
             if not user:
                 return fail(401, "auth", "Please enter your code again.")
+            if action == "set_avatar":
+                return self.set_avatar(body, user)
             if action == "pull":
                 pass
             elif action == "add":

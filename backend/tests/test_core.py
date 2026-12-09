@@ -1,3 +1,4 @@
+import base64
 import time
 from datetime import datetime, timezone
 
@@ -190,3 +191,35 @@ def test_setup_for_a_profile_only_takes_that_profiles_code(api, db, clock):
     code = users.invite(db, "IBRAH", clock())
     assert api.handle({"action": "setup", "name": "RWIGEMA", "code": code, "pin": "3434"}, "5.5.5.5")[0] == 401
     assert api.handle({"action": "setup", "name": "IBRAH", "code": code, "pin": "3434"}, "5.5.5.5")[0] == 200
+
+
+JPEG = "data:image/jpeg;base64," + base64.b64encode(b"\xff\xd8\xff\xe0" + b"x" * 200).decode()
+
+
+def test_profiles_carry_each_persons_avatar(api):
+    assert [p["avatar"] for p in api.handle({"action": "profiles"})[1]["profiles"]] == [None, None]
+
+
+def test_anyone_can_set_their_own_avatar_preset_or_photo(api):
+    s, b = call(api, "4321", "set_avatar", avatar="p:5")
+    assert s == 200 and {p["name"]: p["avatar"] for p in b["profiles"]} == {"RWIGEMA": None, "IBRAH": "p:5"}
+    s, b = call(api, "1234", "set_avatar", avatar=JPEG)
+    assert s == 200 and {p["name"]: p["avatar"] for p in b["profiles"]}["RWIGEMA"] == JPEG
+    # changing one never touches the other
+    assert {p["name"]: p["avatar"] for p in api.handle({"action": "profiles"})[1]["profiles"]}["IBRAH"] == "p:5"
+    s, b = call(api, "4321", "set_avatar", avatar=None)
+    assert s == 200 and {p["name"]: p["avatar"] for p in b["profiles"]}["IBRAH"] is None
+
+
+@pytest.mark.parametrize("bad", ["p:12", "p:-1", "https://evil.example/x.png", "data:image/svg+xml;base64,PHN2Zz4=",
+                                 "data:image/jpeg;base64,!!!notbase64", "data:image/jpeg;base64," + base64.b64encode(b"not a jpeg").decode(),
+                                 "data:image/jpeg;base64," + "A" * 90000, 5])
+def test_bad_avatars_are_refused(api, bad):
+    s, b = call(api, "4321", "set_avatar", avatar=bad)
+    assert s == 400 and b["code"] == "rule"
+    assert api.handle({"action": "profiles"})[1]["profiles"][1]["avatar"] is None
+
+
+def test_setting_an_avatar_needs_sign_in(api):
+    s, b = api.handle({"action": "set_avatar", "avatar": "p:1"})
+    assert s == 401

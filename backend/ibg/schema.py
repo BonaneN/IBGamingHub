@@ -10,6 +10,7 @@ STATEMENTS = [
          invite_hash text,
          invite_until float8
        )""",
+    "alter table users add column if not exists avatar text",
     """create table if not exists people (
          name text primary key,
          notes text not null default '',
