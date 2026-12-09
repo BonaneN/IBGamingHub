@@ -7,6 +7,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/game.dart';
 import '../../core/widgets/shapes.dart';
+import '../../data/repositories/auth_repository.dart';
 import '../../providers.dart';
 
 /// The code is four taps on the four symbols, like unlocking a PlayStation.
@@ -36,7 +37,7 @@ class _PinScreenState extends ConsumerState<PinScreen> with TickerProviderStateM
     if (who != null) step = 'enter';
   }
 
-  void _pick(String name) => setState(() { who = name; step = 'enter'; code = ''; message = null; bad = false; });
+  void _pick(Profile p) => setState(() { who = p.name; step = p.ready ? 'enter' : 'invite'; code = ''; message = null; bad = false; });
 
   void _notYou() {
     ref.read(authControllerProvider.notifier).switchPerson();
@@ -198,43 +199,49 @@ class _PinScreenState extends ConsumerState<PinScreen> with TickerProviderStateM
   double _shakeX(double t) => t == 0 || t == 1 ? 0 : (t < .2 ? -10 : t < .4 ? 10 : t < .6 ? -10 : t < .8 ? 10 : 0).toDouble() * (1 - t);
 }
 
-/// The two people who use this app. Tap yours, then your own four symbols.
-class _Profiles extends ConsumerWidget {
+/// "Who's playing?": big avatars in a row like a PlayStation start-up. The one under your finger (or mouse) lights up.
+class _Profiles extends ConsumerStatefulWidget {
   const _Profiles({required this.onPick});
-  final void Function(String) onPick;
+  final void Function(Profile) onPick;
+  @override
+  ConsumerState<_Profiles> createState() => _ProfilesState();
+}
+
+class _ProfilesState extends ConsumerState<_Profiles> {
+  String? focus;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final b = Brand.dark;
     final list = ref.watch(profilesProvider);
     return list.when(
-      loading: () => const SizedBox(height: 120, child: Center(child: CircularProgressIndicator())),
+      loading: () => const SizedBox(height: 150, child: Center(child: CircularProgressIndicator())),
       error: (_, _) => _retry(ref, b),
-      data: (people) => people == null
-          ? _retry(ref, b)
-          : Column(mainAxisSize: MainAxisSize.min, children: [
-              Text('Who is signing in?', style: TextStyle(color: b.muted, fontWeight: FontWeight.w700)),
-              const SizedBox(height: 18),
-              Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                for (final p in people)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
-                    child: Semantics(
-                      button: true, label: p.name,
-                      child: GestureDetector(
-                        onTap: () => onPick(p.name),
-                        child: ExcludeSemantics(
-                          child: Column(children: [
-                            Avatar(p.name, size: 92),
-                            const SizedBox(height: 10),
-                            Text(p.name, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 16)),
-                          ]),
-                        ),
-                      ),
+      data: (people) {
+        if (people == null) return _retry(ref, b);
+        final on = focus ?? (people.isEmpty ? null : people.first.name);
+        return Column(mainAxisSize: MainAxisSize.min, children: [
+          Text("Who's playing?", style: TextStyle(color: b.muted, fontWeight: FontWeight.w800, fontSize: 15, letterSpacing: .4)),
+          const SizedBox(height: 20),
+          Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+            for (final p in people)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 14),
+                child: Semantics(
+                  button: true, label: p.name,
+                  child: MouseRegion(
+                    onEnter: (_) => setState(() => focus = p.name),
+                    child: GestureDetector(
+                      onTapDown: (_) => setState(() => focus = p.name),
+                      onTap: () { HapticFeedback.selectionClick(); widget.onPick(p); },
+                      child: ExcludeSemantics(child: _Tile(p, focused: on == p.name)),
                     ),
                   ),
-              ]),
-            ]),
+                ),
+              ),
+          ]),
+        ]);
+      },
     );
   }
 
@@ -242,6 +249,35 @@ class _Profiles extends ConsumerWidget {
         Text('Could not reach the server. Check your internet.', style: TextStyle(color: b.o, fontWeight: FontWeight.w800)),
         TextButton(onPressed: () => ref.invalidate(profilesProvider), child: const Text('Try again')),
       ]);
+}
+
+class _Tile extends StatelessWidget {
+  const _Tile(this.p, {required this.focused});
+  final Profile p;
+  final bool focused;
+
+  @override
+  Widget build(BuildContext context) {
+    final b = Brand.dark;
+    return AnimatedScale(
+      scale: focused ? 1.1 : .92, duration: const Duration(milliseconds: 220), curve: Curves.easeOutBack,
+      child: Column(children: [
+        AnimatedContainer(
+          duration: const Duration(milliseconds: 220),
+          padding: const EdgeInsets.all(5),
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            border: Border.all(color: focused ? Colors.white : Colors.transparent, width: 3),
+            boxShadow: focused ? [BoxShadow(color: b.accent.withValues(alpha: .55), blurRadius: 30, spreadRadius: 2)] : const [],
+          ),
+          child: AvatarView(p.name, p.avatar, size: 104),
+        ),
+        const SizedBox(height: 12),
+        Text(p.name, style: TextStyle(color: focused ? Colors.white : b.muted, fontWeight: FontWeight.w900, fontSize: focused ? 18 : 16)),
+        SizedBox(height: 18, child: p.ready ? null : Text('New · tap to set up', style: TextStyle(color: b.muted, fontSize: 12, fontWeight: FontWeight.w700))),
+      ]),
+    );
+  }
 }
 
 class _Logo extends StatelessWidget {

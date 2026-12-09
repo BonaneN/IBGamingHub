@@ -7,17 +7,34 @@ import '../../core/widgets/common.dart';
 import '../../providers.dart';
 import '../add/add_screen.dart';
 import '../debts/debts_screen.dart';
+import '../profile/avatar_sheet.dart';
 import '../home/home_screen.dart';
 import '../settings/settings_screen.dart';
 import '../reports/reports_screen.dart';
 
-class AppShell extends ConsumerWidget {
+class AppShell extends ConsumerStatefulWidget {
   const AppShell({super.key});
 
+  @override
+  ConsumerState<AppShell> createState() => _AppShellState();
+}
+
+class _AppShellState extends ConsumerState<AppShell> {
   static const _pages = [HomeScreen(), ReportsScreen(), AddScreen(), DebtsScreen(), SettingsScreen()];
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  void initState() {
+    super.initState();
+    // Right after choosing their symbols for the first time, offer a picture once.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !ref.read(avatarPromptProvider)) return;
+      ref.read(avatarPromptProvider.notifier).set(false);
+      showAvatarSheet(context, firstTime: true);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final i = ref.watch(tabProvider);
     final b = context.brand;
     return Scaffold(

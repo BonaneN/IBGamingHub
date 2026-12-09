@@ -10,6 +10,7 @@ import '../../core/widgets/common.dart';
 import '../../core/widgets/debt_widgets.dart';
 import '../../core/widgets/shapes.dart';
 import '../../providers.dart';
+import '../profile/avatar_sheet.dart';
 import '../shell/sync_chip.dart';
 
 class ThemeModeNotifier extends Notifier<ThemeMode> {
@@ -107,12 +108,25 @@ class _Profile extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.all(18),
             child: Row(children: [
-              Avatar(user, size: 64),
+              Semantics(
+                button: true, label: 'Change your avatar',
+                child: GestureDetector(
+                  onTap: () { haptic(); showAvatarSheet(context); },
+                  child: Stack(clipBehavior: Clip.none, children: [
+                    Avatar(user, size: 64),
+                    Positioned(right: -4, bottom: -4, child: Container(
+                      width: 26, height: 26,
+                      decoration: BoxDecoration(color: b.accent, shape: BoxShape.circle, border: Border.all(color: b.surface, width: 2)),
+                      child: const Icon(Icons.edit_rounded, size: 14, color: Colors.white),
+                    )),
+                  ]),
+                ),
+              ),
               const SizedBox(width: 16),
               Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(user, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800, letterSpacing: -.5)),
                 const SizedBox(height: 2),
-                Text(kAppName, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: b.muted, fontWeight: FontWeight.w600, fontSize: 14.5)),
+                Text('Tap your picture to change it', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: b.muted, fontWeight: FontWeight.w600, fontSize: 14.5)),
               ])),
             ]),
           ),
