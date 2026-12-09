@@ -57,6 +57,24 @@ class AuthState {
   bool get isOwner => role == 'admin';
 }
 
+/// Each sign-in person's chosen picture, by name. Filled whenever the profile list is loaded.
+class AvatarsNotifier extends Notifier<Map<String, String?>> {
+  @override
+  Map<String, String?> build() => const {};
+  void set(List<Profile> people) => state = {for (final p in people) p.name: p.avatar};
+}
+
+final avatarsProvider = NotifierProvider<AvatarsNotifier, Map<String, String?>>(AvatarsNotifier.new);
+
+/// True right after someone finishes first-time setup, so the app can offer them a picture once.
+class AvatarPrompt extends Notifier<bool> {
+  @override
+  bool build() => false;
+  void set(bool v) => state = v;
+}
+
+final avatarPromptProvider = NotifierProvider<AvatarPrompt, bool>(AvatarPrompt.new);
+
 class AuthController extends Notifier<AuthState> {
   @override
   AuthState build() => const AuthState(AuthStatus.signedOut);
@@ -71,8 +89,18 @@ class AuthController extends Notifier<AuthState> {
 
   Future<SignIn> setup(String code, String pin, {String? name}) async {
     final r = await _repo.setup(code, pin, name: name);
-    if (r.ok) state = AuthState(AuthStatus.unlocked, r.user, r.role);
+    if (r.ok) {
+      if (ref.read(avatarsProvider)[r.user] == null) ref.read(avatarPromptProvider.notifier).set(true);
+      state = AuthState(AuthStatus.unlocked, r.user, r.role);
+    }
     return r;
+  }
+
+  /// Saves the signed-in person's own picture (null = first letter). Returns an error message, or null when saved.
+  Future<String?> setAvatar(String? avatar) async {
+    final r = await _repo.setAvatar(avatar);
+    if (r.profiles != null) ref.read(avatarsProvider.notifier).set(r.profiles!);
+    return r.error;
   }
 
   /// Back to "who is this?" (the other person is picking up the phone).
@@ -87,7 +115,11 @@ class AuthController extends Notifier<AuthState> {
   }
 }
 
-final profilesProvider = FutureProvider.autoDispose<List<Profile>?>((ref) => ref.read(authRepoProvider).profiles());
+final profilesProvider = FutureProvider.autoDispose<List<Profile>?>((ref) async {
+  final people = await ref.read(authRepoProvider).profiles();
+  if (people != null) Future.microtask(() => ref.read(avatarsProvider.notifier).set(people));
+  return people;
+});
 
 final authControllerProvider = NotifierProvider<AuthController, AuthState>(AuthController.new);
 

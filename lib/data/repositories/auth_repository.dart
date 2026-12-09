@@ -8,8 +8,10 @@ class SignIn {
 }
 
 class Profile {
-  const Profile(this.name, this.ready);
+  const Profile(this.name, this.ready, [this.avatar]);
   final String name;
+  /// "p:3" (a built-in avatar), a photo as a data address, or null (their first letter).
+  final String? avatar;
   /// False until that person has chosen their symbols with a setup code.
   final bool ready;
 }
@@ -28,7 +30,16 @@ class AuthRepository {
   Future<List<Profile>?> profiles() async {
     final r = await api.call('profiles');
     if (!r.ok) return null;
-    return [for (final p in (r.data['profiles'] as List)) Profile((p as Map)['name'] as String, p['ready'] as bool)];
+    return _parse(r.data);
+  }
+
+  static List<Profile> _parse(Map<String, dynamic> data) =>
+      [for (final p in (data['profiles'] as List)) Profile((p as Map)['name'] as String, p['ready'] as bool, p['avatar'] as String?)];
+
+  /// Changes the signed-in person's own picture. Null puts the first letter back. Returns the fresh list, or null on failure.
+  Future<({List<Profile>? profiles, String? error})> setAvatar(String? avatar) async {
+    final r = await api.call('set_avatar', {'avatar': avatar});
+    return r.ok ? (profiles: _parse(r.data), error: null) : (profiles: null, error: r.error ?? 'Could not save your picture.');
   }
 
   Future<SignIn> signIn(String pin, {String? name}) => _enter('login', {'pin': pin, 'name': ?name});

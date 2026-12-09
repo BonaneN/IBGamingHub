@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
 
+export 'avatar.dart';
+
 void haptic([bool strong = false]) => strong ? HapticFeedback.mediumImpact() : HapticFeedback.selectionClick();
 
 /// Squishes down while pressed and springs back, like a game button.
@@ -170,24 +172,6 @@ class Pill extends StatelessWidget {
           ],
         ]),
       ),
-    );
-  }
-}
-
-class Avatar extends StatelessWidget {
-  const Avatar(this.name, {super.key, this.size = 42});
-  final String name;
-  final double size;
-
-  @override
-  Widget build(BuildContext context) {
-    final b = context.brand;
-    final k = ['x', 'o', 't', 's'][name.runes.fold<int>(0, (a, c) => a + c) % 4];
-    final c = b.shape(k);
-    return Container(
-      width: size, height: size, alignment: Alignment.center,
-      decoration: BoxDecoration(color: c.withValues(alpha: .15), shape: BoxShape.circle),
-      child: Text(name.isEmpty ? '?' : name.characters.first.toUpperCase(), style: TextStyle(color: c, fontWeight: FontWeight.w800, fontSize: size * .42)),
     );
   }
 }
