@@ -1,0 +1,6 @@
+.venv
+tests
+dev.py
+__pycache__
+.pytest_cache
+requirements-dev.txt
