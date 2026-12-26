@@ -31116,12 +31116,12 @@ case 2:return B.BR
 case 1:return B.BQ
 case 3:return B.Tz
 case 4:return B.BS}},
-N4(a,b){var s=0,r=A.K(t.y),q,p
-var $async$N4=A.L(function(c,d){if(c===1)return A.H(d,r)
+N4(a,b,c){var s=0,r=A.K(t.y),q,p
+var $async$N4=A.L(function(d,e){if(d===1)return A.H(e,r)
 for(;;)switch(s){case 0:if(b===B.MA||b===B.MB)p=!(a.gem()==="https"||a.gem()==="http")
 else p=!1
 if(p)throw A.h(A.fR(a,"url","To use an in-app web view, you must provide an http(s) URL."))
-q=$.aX_().tn(a.k(0),new A.DE(A.b8P(b),new A.QW(!0,!0,B.jG),null))
+q=$.aX_().tn(a.k(0),new A.DE(A.b8P(b),new A.QW(!0,!0,B.jG),c))
 s=1
 break
 case 1:return A.I(q,r)}})
@@ -87162,10 +87162,10 @@ A.aAM.prototype={
 $0(){return this.a.w=this.b},
 $S:0}
 A.aAU.prototype={
-$0(){return A.N4(A.fL("https://wa.me/"+this.b+"?text="+A.hv(2,this.a.y.a.a,B.Z,!1),0,null),B.rG)},
+$0(){return A.N4(A.fL("https://wa.me/"+this.b+"?text="+A.hv(2,this.a.y.a.a,B.Z,!1),0,null),B.rG,null)},
 $S:0}
 A.aAV.prototype={
-$0(){return A.N4(A.fL("sms:+"+this.b+"?body="+A.hv(2,this.a.y.a.a,B.Z,!1),0,null),B.rF)},
+$0(){return A.N4(A.fL("sms:+"+this.b+"?body="+A.hv(2,this.a.y.a.a,B.Z,!1),0,null),B.rF,null)},
 $S:0}
 A.aAW.prototype={
 $0(){var s=0,r=A.K(t.H),q=this,p
@@ -87905,7 +87905,7 @@ k=A.Hy()
 if(l.gD1())o=l.giX()
 else o=B.d.br(k.gem(),"http")?k.giX():"http://localhost"
 s=3
-return A.F(A.N4(A.fL(o+"/admin/#t="+A.hv(2,a,B.Z,!1),0,null),B.rG),$async$vl)
+return A.F(A.N4(A.fL(o+"/admin/#t="+A.hv(2,a,B.Z,!1),0,null),B.rG,"_self"),$async$vl)
 case 3:n=c
 m=p.c
 if(m==null){s=1
@@ -88457,7 +88457,7 @@ $2(a,b){var s=t.Y
 return new A.cV(b,!1,A.xM(B.y,a,null,new A.af(b,new A.ar(0.85,1,s),s.h("af<ak.T>"))),null)},
 $S:160}
 A.aEo.prototype={
-$0(){return A.N4(A.Hy().af("/ibg-hub.apk"),B.rF)},
+$0(){return A.N4(A.Hy().af("/ibg-hub.apk"),B.rF,null)},
 $S:0}
 A.a2o.prototype={
 C(a){var s=null,r=Math.sin(this.c*3.141592653589793*2),q=B.i.aE(0.07),p=A.c4(99)
@@ -102605,7 +102605,8 @@ p=s}return this.xi(a,!0,!0,b.b.c,q===B.BS,p,p,b.d)}}
 A.arE.prototype={
 aAt(a,b){var s,r=A.b4M(a),q=r==null?null:r.gem()
 if(B.VZ.n(0,q))return!1
-s=this.b&&B.VV.n(0,q)?"_top":""
+if(b==null)s=this.b&&B.VV.n(0,q)?"_top":""
+else s=b
 this.a.open(a,s,"noopener,noreferrer")
 return!0},
 xi(a,b,c,d,e,f,g,h){return this.ayF(a,b,c,d,e,f,g,h)},

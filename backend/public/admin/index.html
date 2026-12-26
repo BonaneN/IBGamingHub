@@ -91,6 +91,8 @@
   .toast.show { opacity:1; transform:translateX(-50%); } .toast.bad { background:#3a1d22; color:var(--o); }
   .notice { background:rgba(255,184,77,.12); color:var(--warn); border-radius:14px; padding:11px 15px; font-size:14px; margin-bottom:16px; }
   .err { color:var(--o); min-height:20px; }
+  .mobtop { display:none; justify-content:space-between; margin-bottom:14px; } .mobtop a { text-decoration:none; }
+  @media (max-width:900px) { .mobtop { display:flex; } }
   svg text { fill:var(--dim); font-size:10.5px; }
   @media (max-width:900px) {
     .shell { grid-template-columns:1fr; }
@@ -126,10 +128,11 @@
     <div class="brand"><div class="logo">IB</div><div><b id="center">IB Gaming Hub</b><span>Admin</span></div></div>
     <nav id="nav"></nav>
     <div class="side-foot">
+      <a href="/" style="text-decoration:none"><button style="width:100%">← Back to app</button></a>
       <button id="out" class="ghost">Sign out</button>
     </div>
   </aside>
-  <main><div id="view"></div></main>
+  <main><div class="mobtop"><a href="/"><button>← Back to app</button></a><button id="out2" class="ghost">Sign out</button></div><div id="view"></div></main>
 </div>
 
 <dialog id="dlg"></dialog>
@@ -532,7 +535,7 @@ async function render(keepFocus) {
 async function start() {
   $('login').hidden = true; $('app').hidden = false;
   window.addEventListener('hashchange', () => render());
-  $('out').onclick = signOut;
+  $('out').onclick = signOut; $('out2').onclick = signOut;
   render();
 }
 buildPad();

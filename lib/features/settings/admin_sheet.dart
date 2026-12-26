@@ -56,7 +56,8 @@ class _AdminSheetState extends ConsumerState<_AdminSheet> {
   }
 
   Future<void> _open(String token) async {
-    final ok = await launchUrl(adminUrl(token), mode: LaunchMode.externalApplication);
+    // On the website (and the home-screen app) it opens in the same window, so it stays inside the installed app; a new window is blocked after waiting for the server.
+    final ok = await launchUrl(adminUrl(token), mode: LaunchMode.externalApplication, webOnlyWindowName: '_self');
     if (!mounted) return;
     if (ok) {
       Navigator.pop(context);
