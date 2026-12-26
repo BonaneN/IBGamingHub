@@ -53,7 +53,7 @@ class AuthState {
   const AuthState(this.status, [this.user, this.role]);
   final AuthStatus status;
   final String? user, role;
-  /// Only the owner can undo an entry; the other person can add but never remove.
+  /// The owner also gets the activity log and predictions pages; both people can add, change and delete entries.
   bool get isOwner => role == 'admin';
 }
 
@@ -206,6 +206,11 @@ final personDetailProvider = FutureProvider.autoDispose.family<PersonDetail?, St
 final recentProvider = FutureProvider.autoDispose<List<Entry>>((ref) {
   ref.watch(dataVersionProvider);
   return ref.watch(repoProvider).recent();
+});
+
+final allEntriesProvider = FutureProvider.autoDispose<List<Entry>>((ref) {
+  ref.watch(dataVersionProvider);
+  return ref.watch(repoProvider).allEntries();
 });
 
 final categoriesProvider = FutureProvider.autoDispose<List<String>>((ref) {

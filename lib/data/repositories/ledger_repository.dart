@@ -197,8 +197,10 @@ class LedgerRepository {
     );
   }
 
-  Future<List<Entry>> recent({int limit = 15}) async =>
-      (await _s()).entries.where((e) => e.type != EntryType.income).take(limit).toList();
+  Future<List<Entry>> recent({int limit = 15}) async => (await _s()).entries.take(limit).toList();
+
+  /// Every entry that counts, newest first.
+  Future<List<Entry>> allEntries() async => (await _s()).entries;
 
   // ---- writing
   Future<ApiResponse> _write(String action, Map<String, Object?> body) async {
@@ -270,7 +272,35 @@ class LedgerRepository {
     return AddResult.ok(message, lines: lines, warn: warn, entryId: id);
   }
 
-  /// Undo. The entry stays on the server (marked void), it is never erased.
+  /// Replace an entry with a corrected one. Both stay in the books; the change is logged for the owner.
+  Future<AddResult> editEntry(Entry old, {required EntryType type, required String date, String who = '', required int amount, String note = ''}) async {
+    if (!isYmd(date)) return const AddResult.fail('That date is not valid.');
+    if (date.compareTo(todayYmd()) > 0) return AddResult.fail('${dayLabel(date, year: true)} is in the future.');
+    if (date.compareTo(kWorkbookStart) < 0) return AddResult.fail('The books start on ${dayLabel(kWorkbookStart, year: true)}.');
+    if (amount < 0 || amount > 1000000000) return const AddResult.fail('Enter a valid amount.');
+    if (type != EntryType.income && amount <= 0) return const AddResult.fail('The amount must be more than 0.');
+    note = note.trim();
+    if (note.length > 120) note = note.substring(0, 120);
+    final s = await _s();
+    var label = who.trim();
+    if (type == EntryType.income) {
+      label = '';
+    } else if (type == EntryType.expense) {
+      final cat = s.categories.where((c) => c.toLowerCase() == label.toLowerCase()).firstOrNull;
+      if (cat == null) return const AddResult.fail('Pick a category from the list.');
+      label = cat;
+    } else {
+      final p = s.people.where((p) => p.name.toLowerCase() == label.toLowerCase()).firstOrNull;
+      if (p == null) return const AddResult.fail('Pick a registered person, or add them first.');
+      label = p.name;
+    }
+    final id = _uuid.v4();
+    final r = await _write('edit', {'id': old.id, 'entry': {'id': id, 'type': type.name, 'date': date, 'who': label, 'amount': amount, 'note': note}});
+    if (!r.ok) return AddResult.fail(_failText(r));
+    return AddResult.ok('Changed.', entryId: id);
+  }
+
+  /// Delete or undo. The entry stays on the server (marked void), it is never erased.
   Future<String?> voidEntry(String id) async {
     final r = await _write('void', {'id': id});
     return r.ok ? null : _failText(r);

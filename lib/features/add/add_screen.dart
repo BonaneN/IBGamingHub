@@ -13,6 +13,7 @@ import '../../data/repositories/ledger_repository.dart';
 import '../../domain/models.dart';
 import '../../providers.dart';
 import '../shell/sync_chip.dart';
+import 'entry_sheet.dart';
 
 class AddForm {
   const AddForm({this.type = EntryType.income, this.date = '', this.who = '', this.amount = '', this.note = '', this.busy = false, this.result});
@@ -131,7 +132,7 @@ class _AddScreenState extends ConsumerState<AddScreen> {
       ]),
       if (f.result != null)
         f.result!.ok
-            ? Callout(tone: CalloutTone.good, title: f.result!.message, lines: [...f.result!.lines, if (f.result!.warn.isNotEmpty) f.result!.warn], action: t == EntryType.income || !ref.watch(authControllerProvider).isOwner ? null : 'Undo this entry', onAction: ctl.undo)
+            ? Callout(tone: CalloutTone.good, title: f.result!.message, lines: [...f.result!.lines, if (f.result!.warn.isNotEmpty) f.result!.warn], action: 'Undo this entry', onAction: ctl.undo)
             : Callout(tone: CalloutTone.bad, title: f.result!.error ?? 'Could not save.'),
       AppCard(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -205,19 +206,15 @@ class _AddScreenState extends ConsumerState<AddScreen> {
         ]),
       ),
       Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const SectionHead('Recent entries'),
+        Row(children: [
+          const Expanded(child: SectionHead('Recent entries')),
+          if (recent.isNotEmpty) TextButton(onPressed: () => showEntriesSheet(context), child: const Text('See all')),
+        ]),
         if (recent.isEmpty)
           AppCard(child: Text('Nothing recorded yet.', style: TextStyle(color: b.muted)))
         else
           RowCard(children: [
-            for (final e in recent.take(8))
-              ListRow(
-                leading: ShapeBadge(_kinds[e.type]!, size: 38), title: e.who,
-                subtitle: '${dayLabel(e.date)}${e.note.isEmpty ? '' : ' · ${e.note}'}',
-                trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-                  Text('${e.type == EntryType.payment ? '+' : e.type == EntryType.expense ? '−' : ''}${fmt(e.amount)}', style: num(TextStyle(fontWeight: FontWeight.w800, fontSize: 17, color: e.type == EntryType.payment ? b.t : b.ink))),
-                ]),
-              ),
+            for (final (i, e) in recent.take(8).indexed) EntryRow(e, divider: i < 7 && i < recent.length - 1, onTap: () => showEntrySheet(context, e)),
           ]),
       ]),
     ]);

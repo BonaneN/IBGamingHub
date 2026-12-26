@@ -13,6 +13,7 @@ import '../../core/widgets/shapes.dart';
 import '../../data/repositories/ledger_repository.dart';
 import '../../domain/models.dart';
 import '../../providers.dart';
+import '../add/entry_sheet.dart';
 
 void showPersonSheet(BuildContext context, String name) => showAppSheet(context, (_) => PersonSheet(name: name));
 
@@ -192,7 +193,10 @@ class _PersonSheetState extends ConsumerState<PersonSheet> {
           // history
           if (events.isNotEmpty) ...[
             const SizedBox(height: 20),
-            const SectionHead('History'),
+            Row(children: [
+              const Expanded(child: SectionHead('History')),
+              TextButton(onPressed: () => showEntriesSheet(context, who: d.view.name), child: const Text('Edit')),
+            ]),
             AppCard(
               padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
               child: Column(children: [

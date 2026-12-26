@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>IB Hub · Activity</title>
+<style>
+  :root { --bg:#0b1020; --card:#141b33; --line:#232c4d; --text:#eef1ff; --mute:#8d97c4; --t:#3ddc97; --o:#ff7a66; --x:#7b93ff; --s:#d98cf0; --warn:#ffb84d; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:radial-gradient(1200px 600px at 50% -10%, #1c2760 0%, var(--bg) 60%) fixed; color:var(--text); font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; }
+  [hidden] { display:none !important; }
+  .wrap { max-width:1000px; margin:0 auto; padding:20px 16px 60px; }
+  h1 { font-size:22px; margin:0; letter-spacing:-.3px; }
+  h2 { font-size:13px; text-transform:uppercase; letter-spacing:1.4px; color:var(--mute); margin:0 0 12px; font-weight:700; }
+  .top { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:18px; }
+  .top .sp { flex:1; }
+  button { font:inherit; color:var(--text); background:#1d2750; border:1px solid var(--line); padding:8px 14px; border-radius:10px; cursor:pointer; }
+  button:hover { background:#26336a; }
+  button.primary { background:var(--x); color:#0b1020; border-color:var(--x); font-weight:700; }
+  button:disabled { opacity:.5; cursor:default; }
+  .grid { display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:18px; }
+  .wide { grid-column:1/-1; }
+  .chip { display:inline-block; padding:3px 10px; border-radius:99px; font-size:12px; font-weight:700; background:#25305f; }
+  .chip.collecting { background:#3a2f12; color:var(--warn); } .chip.learning, .chip.daily_checking { background:#2b2a55; color:var(--x); } .chip.daily_ready { background:#12382b; color:var(--t); }
+  .big { font-size:30px; font-weight:800; letter-spacing:-.8px; }
+  .mute { color:var(--mute); } .small { font-size:13px; }
+  .bar { height:12px; background:#0c1230; border-radius:99px; position:relative; overflow:visible; margin:8px 0 4px; }
+  .bar > i { display:block; height:100%; border-radius:99px; background:linear-gradient(90deg,var(--x),var(--s)); }
+  .bar > b { position:absolute; top:-4px; width:2px; height:20px; background:var(--t); }
+  table { width:100%; border-collapse:collapse; } th,td { text-align:left; padding:7px 6px; border-bottom:1px solid var(--line); font-variant-numeric:tabular-nums; } th { color:var(--mute); font-weight:600; font-size:12px; } td.r, th.r { text-align:right; }
+  .pos { color:var(--t); } .neg { color:var(--o); }
+  .tabs { display:flex; gap:6px; margin-bottom:8px; } .tabs button { padding:5px 12px; font-size:13px; } .tabs button.on { background:var(--x); color:#0b1020; border-color:var(--x); }
+  input { font:inherit; color:var(--text); background:#0c1230; border:1px solid var(--line); border-radius:10px; padding:8px 10px; width:100%; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; } .row > * { flex:1 1 110px; }
+  svg text { fill:var(--mute); font-size:10px; }
+  .err { color:var(--o); min-height:20px; }
+  /* sign-in */
+  #login { min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:20px; }
+  .slots { display:flex; gap:14px; height:26px; } .slots i { width:18px; height:18px; border-radius:50%; border:2px solid #4b5584; transition:.2s; } .slots i.on { background:var(--x); border-color:var(--x); box-shadow:0 0 14px var(--x); }
+  .pad { position:relative; width:290px; height:290px; border-radius:50%; background:rgba(255,255,255,.04); border:1px solid #2a3363; }
+  .pad button.sym { position:absolute; width:84px; height:84px; border-radius:50%; padding:0; display:grid; place-items:center; border:2.5px solid; background:rgba(255,255,255,.05); }
+  .pad .back { position:absolute; left:115px; top:115px; width:60px; height:60px; border-radius:50%; padding:0; }
+  .shake { animation:shake .4s; } @keyframes shake { 20%{transform:translateX(-10px)} 40%{transform:translateX(10px)} 60%{transform:translateX(-8px)} 80%{transform:translateX(8px)} }
+  .tag { display:inline-block; padding:2px 9px; border-radius:99px; font-size:12px; font-weight:700; }
+  .tag.edit { background:#3a2f12; color:var(--warn); } .tag.delete { background:#3b1d22; color:var(--o); } .tag.add { background:#12382b; color:var(--t); }
+  .ev { padding:12px 0; border-bottom:1px solid var(--line); display:grid; gap:4px; }
+  .ev .head { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .diff { display:grid; grid-template-columns:auto 1fr; gap:2px 10px; font-size:13px; }
+  .diff b { color:var(--mute); font-weight:600; }
+  .old { color:var(--o); text-decoration:line-through; text-decoration-color:#ff7a6688; } .new { color:var(--t); }
+  .mail { font-size:12px; } .mail.ok { color:var(--t); } .mail.wait { color:var(--warn); } .mail.off { color:var(--mute); }
+  select { font:inherit; color:var(--text); background:#0c1230; border:1px solid var(--line); border-radius:10px; padding:8px 10px; }
+  .stats { display:flex; gap:22px; flex-wrap:wrap; } .stats div { min-width:80px; }
+  .notice { background:#3a2f12; color:var(--warn); border-radius:12px; padding:10px 14px; font-size:14px; }
+  a.btn { font:inherit; color:var(--text); background:#1d2750; border:1px solid var(--line); padding:8px 14px; border-radius:10px; text-decoration:none; }
+</style>
+</head>
+<body>
+
+<div id="login" hidden>
+  <h1>Activity log</h1>
+  <div class="mute">Owner only. Tap your four symbols.</div>
+  <div class="slots" id="slots"><i></i><i></i><i></i><i></i></div>
+  <div class="err" id="loginErr"></div>
+  <div class="pad" id="pad"></div>
+</div>
+
+<div id="app" class="wrap" hidden>
+  <div class="top">
+    <h1>Activity log</h1>
+    <span class="sp"></span>
+    <a class="btn" href="/predictions/">Predictions</a>
+    <button id="out">Sign out</button>
+  </div>
+  <div class="err" id="err"></div>
+  <div id="mailNote" class="notice" hidden style="margin-bottom:14px"></div>
+  <div class="grid">
+    <div class="card wide">
+      <h2>Summary</h2>
+      <div class="stats" id="stats"></div>
+    </div>
+    <div class="card wide">
+      <div class="top" style="margin-bottom:6px">
+        <h2 style="margin:0">Every change</h2><span class="sp"></span>
+        <select id="fActor"><option value="">Everyone</option></select>
+        <select id="fKind"><option value="">All actions</option><option value="edit">Changed</option><option value="delete">Deleted</option><option value="add">Added</option></select>
+        <label class="small mute" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="fAmt" style="width:auto"> amount changed</label>
+        <button id="resend" hidden>Resend unsent emails</button>
+      </div>
+      <div id="list"></div>
+      <div class="top" style="margin:12px 0 0"><button id="more" hidden>Show older</button><span class="small mute" id="count"></span></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const rwf = (n) => Number(n).toLocaleString('en-US') + ' RWF';
+const KIND = { income: 'Income', loan: 'Credit (loan)', payment: 'Payment received', expense: 'Expense' };
+const when = (ms) => new Date(ms).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Kigali' });
+const SHAPES = {
+  t: ['#3ddc97', '<path d="M24 8 L42 40 H6 Z" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linejoin="round"/>', 1],
+  o: ['#ff7a66', '<circle cx="24" cy="24" r="16" fill="none" stroke="currentColor" stroke-width="4.5"/>', 2],
+  x: ['#7b93ff', '<path d="M10 10 L38 38 M38 10 L10 38" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/>', 3],
+  s: ['#d98cf0', '<rect x="9" y="9" width="30" height="30" rx="4" fill="none" stroke="currentColor" stroke-width="4.5"/>', 4],
+};
+let token = sessionStorage.getItem('ibg_admin_token');
+let items = [], total = 0, mail = { configured: false, pending: 0 };
+
+async function post(body) {
+  const r = await fetch('/api/admin', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...body, token }) });
+  const j = await r.json().catch(() => ({ ok: false, error: 'No answer from the server.' }));
+  if (r.status === 401 && j.code === 'auth') signOut();
+  return j;
+}
+function signOut() { sessionStorage.removeItem('ibg_admin_token'); token = null; location.reload(); }
+
+// ---- sign in
+function buildPad() {
+  const pad = $('pad'); let code = '';
+  const pos = { t: [103, 12], s: [12, 103], o: [194, 103], x: [103, 194] };
+  for (const [k, [color, svg, digit]] of Object.entries(SHAPES)) {
+    const b = document.createElement('button');
+    b.className = 'sym'; b.style.cssText = `left:${pos[k][0]}px;top:${pos[k][1]}px;color:${color};border-color:${color}`;
+    b.setAttribute('aria-label', k); b.innerHTML = `<svg width="46" height="46" viewBox="0 0 48 48">${svg}</svg>`;
+    b.onclick = async () => {
+      if (code.length >= 4) return;
+      code += digit; $('loginErr').textContent = '';
+      [...$('slots').children].forEach((e, i) => e.classList.toggle('on', i < code.length));
+      if (code.length < 4) return;
+      const r = await fetch('/api/rpc', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'login', pin: code }) }).then((x) => x.json()).catch(() => ({ error: 'No connection.' }));
+      code = ''; [...$('slots').children].forEach((e) => e.classList.remove('on'));
+      if (r.ok && r.role === 'admin') { token = r.token; sessionStorage.setItem('ibg_admin_token', token); start(); }
+      else { $('loginErr').textContent = r.ok ? 'This page is for the owner only.' : r.error || 'Try again.'; pad.classList.remove('shake'); void pad.offsetWidth; pad.classList.add('shake'); }
+    };
+    pad.appendChild(b);
+  }
+  const back = document.createElement('button'); back.className = 'back'; back.textContent = '⌫';
+  back.onclick = () => { code = code.slice(0, -1); [...$('slots').children].forEach((e, i) => e.classList.toggle('on', i < code.length)); };
+  pad.appendChild(back);
+}
+
+
+const FIELDS = [['type', 'Kind', (v) => KIND[v] || v], ['who', 'Person / category', (v) => v || '(none)'], ['date', 'Date', (v) => v], ['amount', 'Amount', rwf], ['note', 'Note', (v) => v || '(none)']];
+function diff(e) {
+  if (e.action === 'edit') {
+    return FIELDS.filter(([k]) => e.before[k] !== e.after[k]).map(([k, n, f]) => `<b>${n}</b><span><span class="old">${esc(f(e.before[k]))}</span> → <span class="new">${esc(f(e.after[k]))}</span></span>`).join('');
+  }
+  const r = e.after || e.before;
+  return FIELDS.map(([k, n, f]) => `<b>${n}</b><span>${esc(f(r[k]))}</span>`).join('');
+}
+function mailLine(e) {
+  if (!e.notify) return '<span class="mail off">no email for this one</span>';
+  if (e.emailed) return '<span class="mail ok">✓ emailed to the owner</span>';
+  if (!mail.configured) return '<span class="mail off">email not set up</span>';
+  return `<span class="mail wait">⏳ email not sent yet${e.emailError ? ' (' + esc(e.emailError) + ')' : ''}</span>`;
+}
+function render() {
+  $('list').innerHTML = items.length ? items.map((e) => `<div class="ev"><div class="head"><span class="tag ${e.action}">${{ edit: 'CHANGED', delete: 'DELETED', add: 'ADDED' }[e.action]}</span><b>${esc(e.actor)}</b><span class="mute small">${when(e.at)}</span><span style="flex:1"></span>${mailLine(e)}</div><div class="diff">${diff(e)}</div></div>`).join('') : '<div class="mute" style="padding:14px 0">Nothing has been changed yet.</div>';
+  $('count').textContent = total ? `Showing ${items.length} of ${total}` : '';
+  $('more').hidden = items.length >= total;
+  $('resend').hidden = !mail.pending || !mail.configured;
+  const n = $('mailNote');
+  n.hidden = mail.configured && !mail.pending;
+  n.textContent = !mail.configured ? 'Emails are not set up yet, so changes are logged here but not mailed. Set OWNER_EMAIL, SMTP_USER and SMTP_PASSWORD on the server.' : `${mail.pending} email${mail.pending === 1 ? '' : 's'} could not be sent yet. They go out in order, in the same thread, once the mail server answers.`;
+}
+function filters() { return { actor: $('fActor').value, kind: $('fKind').value, amountChanged: $('fAmt').checked || undefined }; }
+async function load(append) {
+  const r = await post({ action: 'activity', ...filters(), limit: 50, offset: append ? items.length : 0 });
+  if (!r.ok) { $('err').textContent = r.error || 'Could not load.'; return; }
+  $('err').textContent = '';
+  items = append ? items.concat(r.items) : r.items; total = r.total; mail = r.mail;
+  if ($('fActor').options.length === 1) $('fActor').innerHTML += r.actors.map((a) => `<option>${esc(a)}</option>`).join('');
+  const c = r.counts;
+  $('stats').innerHTML = [['Changed', c.edit || 0], ['Deleted', c.delete || 0], ['Added', c.add || 0]].map(([n, v]) => `<div><div class="small mute">${n}</div><div class="big">${v}</div></div>`).join('');
+  render();
+}
+async function start() { $('login').hidden = true; $('app').hidden = false; await load(false); }
+
+for (const id of ['fActor', 'fKind', 'fAmt']) $(id).onchange = () => load(false);
+$('more').onclick = () => load(true);
+$('out').onclick = signOut;
+$('resend').onclick = async () => {
+  $('resend').disabled = true;
+  const r = await post({ action: 'resend', ...filters(), limit: 50 });
+  $('resend').disabled = false;
+  if (r.ok) { items = r.items; total = r.total; mail = r.mail; render(); if (r.failed) $('err').textContent = 'The mail server did not accept them. Check the mail settings.'; }
+};
+
+buildPad();
+if (token) start(); else $('login').hidden = false;
+</script>
+</body>
+</html>

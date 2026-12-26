@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ibg_hub/app.dart';
 import 'package:ibg_hub/core/utils/dates.dart';
+import 'package:ibg_hub/features/add/entry_sheet.dart';
 import 'package:ibg_hub/providers.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -70,9 +71,29 @@ void main() {
     expect(find.textContaining('Income saved: 20,000 RWF'), findsOneWidget);
     expect(server.entries.single['amount'], 20000);
 
+    // a wrong figure can be changed from the recent list; the old one stays on the server, voided
+    await tester.scrollUntilVisible(find.byType(EntryRow), 300, scrollable: find.byType(Scrollable).first);
+    await tester.tap(find.byType(EntryRow));
+    await pump(900);
+    expect(find.text('Change or delete'), findsOneWidget);
+    await tester.enterText(find.descendant(of: find.byType(EntrySheet), matching: find.byType(TextField)).first, '15000');
+    await tester.pump();
+    await tester.tap(find.text('Save change'));
+    await pump(900);
+    expect(server.entries, hasLength(2));
+    expect(server.voided, {server.entries.first['id']});
+    expect(server.entries.last['amount'], 15000);
+    await tester.scrollUntilVisible(find.byType(EntryRow), 300, scrollable: find.byType(Scrollable).first);
+    await tester.tap(find.byType(EntryRow));
+    await pump(900);
+    await tester.tap(find.text('Delete this entry'));
+    await tester.pump();
+    await tester.tap(find.text('Tap again to delete for good'));
+    await pump(900);
+    expect(server.voided, hasLength(2));
+
     await tester.tap(find.bySemanticsLabel('Home'));
     await pump(900);
-    expect(find.text('20,000'), findsWidgets);
 
     container.read(authControllerProvider.notifier).lock();
     await pump(1600);
@@ -83,7 +104,6 @@ void main() {
     await tapCode(['Triangle', 'Circle', 'Cross', 'Square']);
     await pump(900);
     expect(find.textContaining('Good morning, RWIGEMA'), findsOneWidget);
-    expect(find.text('20,000'), findsWidgets);
 
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 3));

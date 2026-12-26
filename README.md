@@ -14,11 +14,26 @@ Owner's predictions page ┘        │
 | | RWIGEMA (owner, `admin`) | IBRAH (`staff`) |
 |---|---|---|
 | Enter income, loans, payments, expenses, add customers | yes | yes |
-| Undo (void) an entry | yes | **no** |
-| Delete anything | no one, ever (database refuses) | no one, ever |
-| Predictions page `/predictions/` | **yes** | no |
+| Change or delete an entry (tap it in Recent entries, or "Edit" on a customer) | yes | yes |
+| Erase anything for real | no one, ever (database refuses) | no one, ever |
+| Predictions page `/predictions/` and activity log `/admin/` | **yes** | no |
 
-The app never mentions predictions. The predictions page is a separate page on the website that only the owner's code opens.
+The app never mentions predictions or the log. They are separate pages on the website that only the owner's code opens.
+
+## Changes, the activity log and the emails
+
+- A change replaces the entry: the old one is marked void and a corrected one is saved next to it. A delete only marks the entry void. Both stay in the database, so nothing is ever lost. A credit that already has payments against it cannot be deleted or cut below them until those payments are fixed first.
+- Every add, change and delete is written to the activity log with who, when, and the before and after. The owner reads it at `/admin/` (same symbols as `/predictions/`), with filters by person, action and "amount changed".
+- Every change and delete is also emailed to the owner (set `NOTIFY_ADDS=1` to include plain adds). All emails use the same subject, "IB Hub activity log", and each one replies to the one before it, so Gmail keeps them in **one long thread**. A failed email never blocks the change; it is retried on the next change, every night, and from the "Resend" button on `/admin/`.
+- Settings on Vercel (Project -> Settings -> Environment Variables): `OWNER_EMAIL` (where the emails go), `SMTP_USER` (the Gmail address that sends them) and `SMTP_PASSWORD` (a Google **App password**: Google Account -> Security -> 2-Step Verification on -> App passwords). Optional: `SITE_URL` (adds a link to the log in each email), `SMTP_HOST` / `SMTP_PORT` (default `smtp.gmail.com` / `465`), `NOTIFY_ADDS`. Without them the log still fills; the page says emails are not set up.
+- Threading uses the standard `In-Reply-To` and `References` headers plus a fixed subject, which Gmail honours. Mail clients decide the final grouping, so treat it as very likely rather than guaranteed.
+
+## Install it like an app
+
+- **Android (Chrome):** a small "Add IB Hub to your home screen" bar appears on the opening screen; tap **Add**. (Or Chrome menu -> Install app.)
+- **iPhone (Safari):** the bar explains it: Share -> **Add to Home Screen**.
+- **Computer (Chrome/Edge):** the install icon in the address bar.
+It opens full screen with its own icon. On a wide screen the app stays a phone-width column in the middle.
 
 ## Sign-in and setting your own symbols
 
@@ -51,6 +66,15 @@ The sign-in screen shows exactly two profiles, **RWIGEMA** and **IBRAH**. Each p
    - `CRON_SECRET` another random text (Vercel sends it with the nightly training call)
 4. **Android app**, after you know the site address: `scripts/build_apk.sh https://your-site.vercel.app`, then deploy again so the file `public/ibg-hub.apk` goes online. The website offers it as **Get the Android app** on its opening screen (Android phones and computers only; iPhones use Share → Add to Home Screen).
 5. **Website changes**: `scripts/build_web.sh` rebuilds the Flutter site into `public/`.
+
+## If your network blocks `vercel.app` (Airtel): free Cloudflare front door
+
+`edge/worker.js` is a tiny Cloudflare Worker that passes every request to the Vercel site. Cloudflare's `workers.dev` addresses load on networks where `vercel.app` does not. Same app, same database, same nightly training; free (100,000 requests a day).
+
+1. cloudflare.com -> sign up (free, no card) -> Workers & Pages -> Create -> Worker -> name it `ib-hub` -> Deploy, then **Edit code**, paste all of `edge/worker.js`, Deploy.
+2. Worker -> Settings -> Variables: `UPSTREAM` = your Vercel address (`https://ib-gaming-hub.vercel.app`), `PROXY_SECRET` = a long random text.
+3. On Vercel add the same `PROXY_SECRET` (Project -> Settings -> Environment Variables) and redeploy. This lets the app see each person's real address, so the wrong-code limit stays per person.
+4. Use `https://ib-hub.<your-name>.workers.dev` everywhere: on phones, as the Android app address (`scripts/build_apk.sh https://ib-hub.<your-name>.workers.dev`), and in the browser.
 
 ## The predictions (owner only: `/predictions/`)
 

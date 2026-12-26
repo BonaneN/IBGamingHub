@@ -35,3 +35,17 @@ def test_admin_route_and_cron(client):
     assert client.get("/api/cron/train", headers={"Authorization": "Bearer wrong"}).status_code == 401
     c = client.get("/api/cron/train", headers={"Authorization": "Bearer cron-secret"})
     assert c.status_code == 200 and c.json()["stage"] == "collecting"
+
+
+def test_real_client_address_is_trusted_only_from_the_front_door(client, monkeypatch):
+    monkeypatch.setenv("PROXY_SECRET", "front-door-secret")
+    def wrong(ip, **h):
+        return client.post("/api/rpc", json={"action": "login", "pin": "1111"}, headers={"x-ibg-client-ip": ip, **h}).status_code
+    for _ in range(5):
+        assert wrong("5.5.5.5", **{"x-ibg-proxy": "front-door-secret"}) == 401
+    assert wrong("5.5.5.5", **{"x-ibg-proxy": "front-door-secret"}) == 429  # that person is paused
+    assert wrong("6.6.6.6", **{"x-ibg-proxy": "front-door-secret"}) == 401  # somebody else is not
+    # a made-up address without the secret is ignored: all of these count against the one real caller
+    for ip in ("7.7.7.1", "7.7.7.2", "7.7.7.3", "7.7.7.4", "7.7.7.5"):
+        wrong(ip)
+    assert wrong("7.7.7.6") == 429

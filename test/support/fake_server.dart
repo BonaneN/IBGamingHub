@@ -91,8 +91,13 @@ class FakeServer implements RemoteApi {
         }
         entries.add({...e, 'createdBy': user, 'createdAt': (++_t).toDouble()});
       case 'void':
-        if (roles[user] != 'admin') return const ApiResponse(ok: false, error: 'Only the owner can undo an entry.', code: 'rule');
         voided.add(body['id']! as String);
+      case 'edit':
+        final old = entries.where((x) => x['id'] == body['id']).firstOrNull;
+        if (old == null) return const ApiResponse(ok: false, error: 'That entry was not found.', code: 'rule');
+        if (voided.contains(old['id'])) return const ApiResponse(ok: false, error: 'That entry was already changed or deleted.', code: 'rule');
+        voided.add(old['id']! as String);
+        entries.add({...Map<String, Object?>.from(body['entry']! as Map), 'createdBy': user, 'createdAt': (++_t).toDouble()});
       case 'person_add':
         if (people.keys.any((n) => n.toLowerCase() == (body['name']! as String).toLowerCase())) {
           return const ApiResponse(ok: false, error: 'Already on the list.', code: 'rule');

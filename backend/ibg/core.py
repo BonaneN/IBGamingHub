@@ -11,6 +11,8 @@ import secrets
 import time
 from datetime import date, datetime, timedelta, timezone
 
+from . import audit
+
 START_DEFAULT = "2026-11-01"
 CATEGORIES_DEFAULT = ["Electricity", "Internet", "Snacks", "Rent", "Transport", "Salaries"]
 SESSION_DAYS = 180
@@ -19,6 +21,10 @@ INVITE_DAYS = 7
 IP_MAX, IP_LOCK_S, ALL_MAX, ALL_LOCK_S = 5, 60, 20, 600
 
 Result = tuple[int, dict]
+
+
+class Refuse(Exception):
+    """Raised inside a transaction to undo it and tell the user why."""
 
 
 _PHOTO = {"data:image/jpeg;base64,": b"\xff\xd8", "data:image/png;base64,": b"\x89PNG", "data:image/webp;base64,": b"RIFF"}
@@ -80,10 +86,12 @@ def _unb64(s: str) -> bytes:
 
 
 class Api:
-    def __init__(self, db, secret: str, now=lambda: time.time() * 1000, delay_s: float = 0.3):
+    def __init__(self, db, secret: str, now=lambda: time.time() * 1000, delay_s: float = 0.3,
+                 mailer=None, notify_adds: bool = False):
         if not secret or len(secret) < 16:
             raise RuntimeError("SESSION_SECRET must be set (16+ characters).")
         self.db, self.secret, self.now, self.delay_s = db, secret.encode(), now, delay_s
+        self.mailer, self.notify_adds = mailer, notify_adds
 
     # ---- sessions: a signed token, no session table to keep in step
     def _sign(self, data: str) -> bytes:
@@ -235,7 +243,8 @@ class Api:
             "select type, amount from entries where not voided and lower(who) = lower(%s) and type in ('loan','payment')", (name,))
         return sum(r["amount"] if r["type"] == "loan" else -r["amount"] for r in rows)
 
-    def add(self, e, user: dict) -> Result:
+    def _validate(self, e, check_owed: bool = True):
+        """The clean row for an entry, or a Result when it breaks a rule."""
         if not isinstance(e, dict):
             return fail(400, "rule", "Nothing to save.")
         s = self.settings()
@@ -271,25 +280,107 @@ class Api:
             if not rows:
                 return fail(400, "rule", "Pick a registered person, or add them first.")
             who = rows[0]["name"]
-            if typ == "payment":
+            if typ == "payment" and check_owed:
                 owed = self._owed_by(who)
                 if amount > owed:
                     return fail(400, "rule", f"{who} only owes {owed} RWF, so {amount} RWF was not saved.")
+        return {"id": eid, "type": typ, "date": day, "who": who, "amount": amount, "note": note}
+
+    def _insert(self, row: dict, user: dict, replaces: str | None = None) -> None:
         self.db.query(
-            """insert into entries (id, type, date, who, amount, note, created_by, created_at)
-               values (%s, %s, %s, %s, %s, %s, %s, %s) on conflict (id) do nothing""",
-            (eid, typ, day, who, amount, note, user["name"], self.now()))
-        return ok(id=eid)
+            """insert into entries (id, type, date, who, amount, note, created_by, created_at, replaces)
+               values (%s, %s, %s, %s, %s, %s, %s, %s, %s) on conflict (id) do nothing""",
+            (row["id"], row["type"], row["date"], row["who"], row["amount"], row["note"], user["name"], self.now(), replaces))
+
+    def _overdrawn(self, names) -> str | None:
+        """A person whose payments would exceed their credit after a change, if any."""
+        for n in {x for x in names if x}:
+            if self._owed_by(n) < 0:
+                return n
+        return None
+
+    def _log(self, action: str, user: dict, entry_id: str, new_id: str | None, before: dict | None, after: dict | None) -> None:
+        notify = action in ("edit", "delete") or (action == "add" and self.notify_adds)
+        self.db.query(
+            """insert into activity (at, actor, action, entry_id, new_id, before, after, summary, notify)
+               values (%s, %s, %s, %s, %s, %s, %s, %s, %s)""",
+            (self.now(), user["name"], action, entry_id, new_id, audit.snap(before) if before else None,
+             audit.snap(after) if after else None, audit.summarize(action, user["name"], before, after), notify))
+
+    def _send_pending(self) -> None:
+        if self.mailer:
+            try:
+                self.mailer.send_pending(self.db, self.now())
+            except Exception as err:  # noqa: BLE001
+                print("mail error:", repr(err))  # the books are saved either way
+
+    def add(self, e, user: dict) -> Result:
+        row = self._validate(e)
+        if isinstance(row, tuple):
+            return row
+        with self.db.tx():
+            if self.db.query("select 1 from entries where id = %s", (row["id"],)):
+                return ok(id=row["id"])
+            self._insert(row, user)
+            self._log("add", user, row["id"], None, None, row)
+        self._send_pending()
+        return ok(id=row["id"])
+
+    def _live(self, eid) -> dict | None:
+        rows = self.db.query(
+            "select id, type, date::text as date, who, amount, note, voided from entries where id = %s for update", (eid,)) if isinstance(eid, str) else []
+        return rows[0] if rows else None
 
     def void(self, body: dict, user: dict) -> Result:
-        if user["role"] != "admin":
-            return fail(403, "rule", "Only the owner can undo an entry.")
         eid = body.get("id")
         if not isinstance(eid, str):
-            return fail(400, "rule", "Nothing to undo.")
-        self.db.query("update entries set voided = true, voided_by = %s, voided_at = %s where id = %s and not voided",
-                      (user["name"], self.now(), eid))
+            return fail(400, "rule", "Nothing to delete.")
+        try:
+            with self.db.tx():
+                old = self._live(eid)
+                if not old:
+                    return fail(404, "rule", "That entry was not found.")
+                if old["voided"]:
+                    return ok()
+                self.db.query("update entries set voided = true, voided_by = %s, voided_at = %s where id = %s",
+                              (user["name"], self.now(), eid))
+                bad = self._overdrawn([old["who"]]) if old["type"] == "loan" else None
+                if bad:
+                    raise Refuse(f"{bad} has payments against this credit. Remove those payments first.")
+                self._log("delete", user, eid, None, old, None)
+        except Refuse as r:
+            return fail(400, "rule", str(r))
+        self._send_pending()
         return ok()
+
+    def edit(self, body: dict, user: dict) -> Result:
+        """Replace an entry: the old one is voided and a corrected one takes its place, both kept in the books."""
+        old_id = body.get("id")
+        row = self._validate(body.get("entry"), check_owed=False)
+        if isinstance(row, tuple):
+            return row
+        try:
+            with self.db.tx():
+                old = self._live(old_id)
+                if not old:
+                    return fail(404, "rule", "That entry was not found.")
+                if self.db.query("select 1 from entries where id = %s", (row["id"],)):
+                    return ok()  # this exact change already went through
+                if old["voided"]:
+                    return fail(400, "rule", "That entry was already changed or deleted. Refresh and try again.")
+                if all(old[k] == row[k] for k in ("type", "date", "who", "amount", "note")):
+                    return ok()
+                self.db.query("update entries set voided = true, voided_by = %s, voided_at = %s where id = %s",
+                              (user["name"], self.now(), old_id))
+                self._insert(row, user, replaces=old_id)
+                bad = self._overdrawn([old["who"], row["who"]])
+                if bad:
+                    raise Refuse(f"That would leave {bad} with more payments than credit. Fix the payments first.")
+                self._log("edit", user, old_id, row["id"], old, row)
+        except Refuse as r:
+            return fail(400, "rule", str(r))
+        self._send_pending()
+        return ok(id=row["id"])
 
     def person_add(self, body: dict, user: dict) -> Result:
         n = self._clean(body.get("name"))
@@ -349,8 +440,8 @@ class Api:
                 r = self.add(body.get("entry"), user)
                 if not r[1]["ok"]:
                     return r
-            elif action == "void":
-                r = self.void(body, user)
+            elif action in ("void", "edit"):
+                r = self.void(body, user) if action == "void" else self.edit(body, user)
                 if not r[1]["ok"]:
                     return r
             elif action == "person_add":

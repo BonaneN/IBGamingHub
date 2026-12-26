@@ -45,8 +45,62 @@
 
   <title>IB Gaming Hub</title>
   <link rel="manifest" href="manifest.json">
+  <style>
+    html, body { margin: 0; height: 100%; background: #0B0F20; overscroll-behavior: none; }
+    #boot { position: fixed; inset: 0; display: grid; place-items: center; background: #0B0F20; color: #8d97c4; font: 600 15px system-ui, sans-serif; transition: opacity .3s; z-index: 1; }
+    #boot.gone { opacity: 0; pointer-events: none; }
+    #boot img { width: 84px; height: 84px; border-radius: 22px; display: block; margin: 0 auto 14px; }
+    #install { position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); max-width: 460px; margin: 0 auto; z-index: 2147483000;
+      display: none; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 20px; background: #1a2347; color: #eef1ff;
+      box-shadow: 0 10px 40px rgba(0,0,0,.5); font: 600 14px/1.35 system-ui, -apple-system, sans-serif; }
+    #install.show { display: flex; animation: up .35s ease-out; }
+    #install img { width: 44px; height: 44px; border-radius: 12px; flex: none; }
+    #install .t { flex: 1; min-width: 0; } #install .t small { display: block; font-weight: 500; color: #aab3de; font-size: 12.5px; }
+    #install button { font: inherit; border: 0; border-radius: 14px; padding: 10px 16px; cursor: pointer; }
+    #install .go { background: #7b93ff; color: #0b1020; font-weight: 800; }
+    #install .no { background: transparent; color: #aab3de; padding: 10px 8px; font-size: 20px; line-height: 1; }
+    @keyframes up { from { transform: translateY(30px); opacity: 0; } }
+  </style>
 </head>
 <body>
+  <div id="boot"><div style="text-align:center"><img src="icons/Icon-192.png" alt="">IB Hub</div></div>
+  <div id="install" role="dialog" aria-label="Add IB Hub to your home screen">
+    <img src="icons/Icon-192.png" alt="">
+    <div class="t"><span id="installTitle">Add IB Hub to your home screen</span><small id="installHint">Opens full screen, like a normal app.</small></div>
+    <button class="go" id="installGo">Add</button>
+    <button class="no" id="installNo" aria-label="Not now">&times;</button>
+  </div>
+  <script>
+    // Hide the splash when Flutter draws its first frame.
+    window.addEventListener('flutter-first-frame', function () { var b = document.getElementById('boot'); if (b) { b.classList.add('gone'); setTimeout(function () { b.remove(); }, 400); } });
+    setTimeout(function () { var b = document.getElementById('boot'); if (b) b.classList.add('gone'); }, 12000);
+
+    // "Add to home screen": Android/desktop Chrome asks natively; iPhone needs the Share menu, so we explain it.
+    (function () {
+      var KEY = 'ibg_install_until', DAY = 864e5, WEEK = 7 * DAY, timer = null;
+      var box = document.getElementById('install'), go = document.getElementById('installGo'), no = document.getElementById('installNo');
+      var standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+      var ua = navigator.userAgent, ios = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      var iosSafari = ios && /safari/i.test(ua) && !/crios|fxios|edgios|instagram|fban|fbav|line/i.test(ua);
+      var deferred = null;
+      function dismissed() { try { return Date.now() < Number(localStorage.getItem(KEY) || 0); } catch (e) { return false; } }
+      function hide(ms) { clearTimeout(timer); box.classList.remove('show'); if (ms) { try { localStorage.setItem(KEY, String(Date.now() + ms)); } catch (e) {} } }
+      // It appears once the splash is up and leaves by itself, so it never sits on top of the code pad.
+      function show() { if (!standalone && !dismissed()) setTimeout(function () { box.classList.add('show'); timer = setTimeout(function () { hide(DAY); }, 15000); }, 2500); }
+      no.onclick = function () { hide(WEEK); };
+      window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e; show(); });
+      window.addEventListener('appinstalled', function () { hide(0); deferred = null; });
+      go.onclick = function () {
+        if (deferred) { deferred.prompt(); deferred.userChoice.then(function () { deferred = null; hide(WEEK); }); }
+        else hide(WEEK);
+      };
+      if (iosSafari) {
+        document.getElementById('installHint').innerHTML = 'Tap <b>Share</b> <span aria-hidden="true">\u2B06\uFE0F</span> then <b>Add to Home Screen</b>.';
+        go.textContent = 'Got it';
+        show();
+      }
+    })();
+  </script>
   <!--
     You can customize the "flutter_bootstrap.js" script.
     This is useful to provide a custom configuration to the Flutter loader

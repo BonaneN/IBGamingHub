@@ -10,6 +10,7 @@ from fastapi import FastAPI, Header, Request  # noqa: E402
 from fastapi.responses import JSONResponse  # noqa: E402
 
 from ibg import admin  # noqa: E402
+from ibg.mailer import Mailer  # noqa: E402
 from ibg.core import Api  # noqa: E402
 from ibg.db import connect  # noqa: E402
 
@@ -17,10 +18,16 @@ app = FastAPI(title="IB Hub", docs_url=None, redoc_url=None, openapi_url=None)
 
 
 def _api(db) -> Api:
-    return Api(db, os.environ.get("SESSION_SECRET", ""))
+    return Api(db, os.environ.get("SESSION_SECRET", ""), mailer=Mailer.from_env(),
+               notify_adds=os.environ.get("NOTIFY_ADDS", "").lower() in ("1", "true", "yes"))
 
 
 def _ip(request: Request) -> str:
+    # Behind the Cloudflare front door the caller's real address is passed on, trusted only with the shared secret.
+    proxy = os.environ.get("PROXY_SECRET", "")
+    given = request.headers.get("x-ibg-proxy", "")
+    if proxy and given and hmac.compare_digest(given, proxy) and request.headers.get("x-ibg-client-ip"):
+        return request.headers["x-ibg-client-ip"].strip()
     fwd = request.headers.get("x-forwarded-for", "")
     return fwd.split(",")[0].strip() or (request.client.host if request.client else "")
 
@@ -63,7 +70,10 @@ def cron_train(authorization: str = Header(default="")):
     secret = os.environ.get("CRON_SECRET", "")
     if not secret or not hmac.compare_digest(authorization, f"Bearer {secret}"):
         return JSONResponse({"ok": False, "error": "Not allowed."}, status_code=401)
-    return _run(lambda api: (200, {"ok": True, **admin.train_now(api)}))
+    def job(api):
+        api._send_pending()  # also retries any email that failed earlier
+        return 200, {"ok": True, **admin.train_now(api)}
+    return _run(job)
 
 
 if os.environ.get("IBG_SERVE_STATIC"):  # local runs only; on Vercel the files in public/ are served by its CDN

@@ -32,7 +32,24 @@ STATEMENTS = [
          voided_at float8,
          seq bigint generated always as identity
        )""",
+    "alter table entries add column if not exists replaces text",
     "create index if not exists entries_date on entries (date)",
+    # Every add, change and removal, with the before and after, so the owner can see who did what.
+    """create table if not exists activity (
+         id bigint generated always as identity primary key,
+         at float8 not null,
+         actor text not null,
+         action text not null check (action in ('add', 'edit', 'delete')),
+         entry_id text not null,
+         new_id text,
+         before text,
+         after text,
+         summary text not null default '',
+         notify boolean not null default false,
+         emailed boolean not null default false,
+         email_error text
+       )""",
+    "create index if not exists activity_at on activity (at desc)",
     "create table if not exists settings (k text primary key, v text not null)",
     "create table if not exists throttle (k text primary key, fails integer not null default 0, until_ms float8 not null default 0)",
     # What the model predicted, kept so it can be checked against what really happened.

@@ -2,6 +2,7 @@
 import calendar
 import csv
 import io
+import json
 import re
 
 from . import forecast as fc
@@ -172,6 +173,36 @@ def export_csv(db) -> str:
     return out.getvalue()
 
 
+def activity(api: Api, body: dict) -> dict:
+    """The change log for the owner's dashboard, newest first, with the email status of each line."""
+    db = api.db
+    where, args = [], []
+    for key, col in (("actor", "actor"), ("kind", "action")):
+        v = body.get(key)
+        if isinstance(v, str) and v:
+            where.append(f"{col} = %s")
+            args.append(v)
+    if body.get("amountChanged") is True:
+        where.append("action = 'edit' and (before::json->>'amount') <> (after::json->>'amount')")
+    clause = ("where " + " and ".join(where)) if where else ""
+    limit = body.get("limit") if isinstance(body.get("limit"), int) and not isinstance(body.get("limit"), bool) else 50
+    limit = max(1, min(limit, 200))
+    offset = body.get("offset") if isinstance(body.get("offset"), int) and not isinstance(body.get("offset"), bool) else 0
+    rows = db.query(f"select * from activity {clause} order by id desc limit %s offset %s", (*args, limit, max(0, offset)))
+    total = db.query(f"select count(*)::int as n from activity {clause}", tuple(args))[0]["n"]
+    counts = {r["k"]: r["n"] for r in db.query(
+        "select action as k, count(*)::int as n from activity group by action")}
+    actors = [r["actor"] for r in db.query("select distinct actor from activity order by actor")]
+    pending = db.query("select count(*)::int as n from activity where notify and not emailed")[0]["n"]
+    out = [{
+        "id": r["id"], "at": r["at"], "actor": r["actor"], "action": r["action"], "summary": r["summary"],
+        "before": json.loads(r["before"]) if r["before"] else None, "after": json.loads(r["after"]) if r["after"] else None,
+        "notify": r["notify"], "emailed": r["emailed"], "emailError": r["email_error"],
+    } for r in rows]
+    return {"items": out, "total": total, "counts": counts, "actors": actors,
+            "mail": {"configured": bool(api.mailer), "pending": pending}}
+
+
 def handle(api: Api, body) -> Result:
     try:
         if not isinstance(body, dict):
@@ -202,6 +233,11 @@ def handle(api: Api, body) -> Result:
         if action == "recurring_stop":  # stopped, not erased
             api.db.query("update recurring set active = false where id = %s", (body.get("id"),))
             return ok(**overview(api))
+        if action == "activity":
+            return ok(**activity(api, body))
+        if action == "resend":
+            r = api.mailer.send_pending(api.db, api.now()) if api.mailer else {"sent": 0, "failed": 0}
+            return ok(**r, **activity(api, body))
         if action == "export":
             return ok(csv=export_csv(api.db))
         return fail(400, "rule", "Unknown action.")

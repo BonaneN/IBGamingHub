@@ -112,13 +112,64 @@ def test_payment_up_to_owed_and_names_are_canonical(api):
     assert call(api, "4321", "add", entry=entry(5, type="payment", who="Patrick", amount=1))[0] == 400
 
 
-def test_only_the_owner_can_void(api):
+def test_anyone_can_delete_an_entry_and_it_is_only_voided(api, db):
     call(api, "4321", "add", entry=entry(6, type="expense", who="Snacks", amount=500))
     s, b = call(api, "4321", "void", id="entry-0006")
-    assert s == 403 and "owner" in b["error"]
-    assert len(call(api, "4321", "pull")[1]["entries"]) == 1
-    s, b = call(api, "1234", "void", id="entry-0006")
     assert s == 200 and b["entries"] == []
+    assert db.query("select voided, voided_by from entries")[0] == {"voided": True, "voided_by": "IBRAH"}
+    assert call(api, "1234", "void", id="entry-0006")[0] == 200  # twice is fine
+
+
+def test_a_wrong_credit_can_be_deleted_and_entered_again(api):
+    call(api, "4321", "add", entry=entry(1, type="loan", who="Patrick", amount=10000))
+    assert call(api, "4321", "void", id="entry-0001")[1]["entries"] == []
+    s, b = call(api, "4321", "add", entry=entry(2, amount=10000))
+    assert [e["type"] for e in b["entries"]] == ["income"]
+
+
+def test_edit_replaces_an_entry_and_keeps_both_in_the_books(api, db):
+    call(api, "4321", "add", entry=entry(1, amount=10000))
+    s, b = call(api, "4321", "edit", id="entry-0001", entry=entry(2, amount=9000))
+    assert s == 200 and [(e["id"], e["amount"]) for e in b["entries"]] == [("entry-0002", 9000)]
+    rows = db.query("select id, voided, replaces from entries order by seq")
+    assert rows == [{"id": "entry-0001", "voided": True, "replaces": None}, {"id": "entry-0002", "voided": False, "replaces": "entry-0001"}]
+    assert call(api, "4321", "edit", id="entry-0001", entry=entry(2, amount=9000))[0] == 200  # a retry changes nothing
+    assert len(db.query("select id from entries")) == 2
+
+
+def test_edit_can_change_a_credit_into_income(api):
+    call(api, "4321", "add", entry=entry(1, type="loan", who="Patrick", amount=10000))
+    s, b = call(api, "4321", "edit", id="entry-0001", entry=entry(2, type="income", amount=10000))
+    assert s == 200 and [(e["type"], e["who"]) for e in b["entries"]] == [("income", "")]
+
+
+def test_edit_follows_the_same_rules_as_add(api):
+    call(api, "4321", "add", entry=entry(1, amount=10000))
+    assert call(api, "4321", "edit", id="entry-0001", entry=entry(2, amount=-5))[0] == 400
+    assert call(api, "4321", "edit", id="entry-0001", entry=entry(3, type="loan", who="Nobody", amount=5))[0] == 400
+    assert call(api, "4321", "edit", id="missing-0001", entry=entry(4))[0] == 404
+    assert len(call(api, "4321", "pull")[1]["entries"]) == 1
+
+
+def test_a_credit_with_payments_cannot_be_removed_or_cut_below_them(api):
+    call(api, "4321", "add", entry=entry(1, type="loan", who="Patrick", amount=5000))
+    call(api, "4321", "add", entry=entry(2, type="payment", who="Patrick", amount=3000))
+    s, b = call(api, "4321", "void", id="entry-0001")
+    assert s == 400 and "payments" in b["error"]
+    assert call(api, "4321", "edit", id="entry-0001", entry=entry(5, type="loan", who="Patrick", amount=2000))[0] == 400
+    assert call(api, "4321", "edit", id="entry-0001", entry=entry(6, type="loan", who="Patrick", amount=8000))[0] == 200
+    assert call(api, "4321", "void", id="entry-0002")[0] == 200
+    assert call(api, "4321", "void", id="entry-0006")[0] == 200
+    assert [e["id"] for e in call(api, "1234", "pull")[1]["entries"]] == []
+
+
+def test_every_change_is_logged_with_before_and_after(api, db):
+    call(api, "4321", "add", entry=entry(1, amount=10000))
+    call(api, "4321", "edit", id="entry-0001", entry=entry(2, amount=9000))
+    call(api, "1234", "void", id="entry-0002")
+    rows = db.query("select actor, action, summary, notify from activity order by id")
+    assert [(r["actor"], r["action"], r["notify"]) for r in rows] == [("IBRAH", "add", False), ("IBRAH", "edit", True), ("RWIGEMA", "delete", True)]
+    assert "10,000 RWF → 9,000 RWF" in rows[1]["summary"]
 
 
 def test_database_never_deletes_or_edits(api, db):

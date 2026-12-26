@@ -79,13 +79,34 @@ void main() {
     expect((await repo.addEntry(type: EntryType.payment, date: '2026-11-30', who: 'Patrick', amount: 800)).ok, true);
   });
 
-  test('the other person cannot undo, only the owner can', () async {
+  test('the other person can delete too, and the entry leaves the books', () async {
     final r = await repo.addEntry(type: EntryType.expense, date: '2026-11-30', who: 'Snacks', amount: 4000);
     final bob = AuthRepository()..api = server;
     await bob.signIn('4321');
     final asIBRAH = LedgerRepository(api: TokenApi(server, () => bob.token), user: 'IBRAH', onChanged: () {}, onStatus: (_) {}, onAuthLost: () {});
-    expect(await asIBRAH.voidEntry(r.entryId!), contains('owner'));
-    expect((await asIBRAH.recent()).length, 1);
+    expect(await asIBRAH.voidEntry(r.entryId!), isNull);
+    expect(await asIBRAH.recent(), isEmpty);
+  });
+
+  test('a wrong entry can be changed into the right one', () async {
+    final r = await repo.addEntry(type: EntryType.loan, date: '2026-11-30', who: 'Patrick', amount: 10000);
+    final wrong = (await repo.recent()).single;
+    expect(wrong.id, r.entryId);
+    final fixed = await repo.editEntry(wrong, type: EntryType.income, date: '2026-11-30', amount: 10000);
+    expect(fixed.ok, true);
+    final now = await repo.recent();
+    expect(now.single.type, EntryType.income);
+    expect(now.single.who, '');
+    expect(server.entries, hasLength(2)); // the first one is kept, voided
+  });
+
+  test('a change is checked before it is sent', () async {
+    await repo.addEntry(type: EntryType.expense, date: '2026-11-30', who: 'Snacks', amount: 4000);
+    final e = (await repo.recent()).single;
+    expect((await repo.editEntry(e, type: EntryType.expense, date: '2026-11-30', who: 'Gold', amount: 4000)).error, contains('category'));
+    expect((await repo.editEntry(e, type: EntryType.loan, date: '2026-11-30', who: 'Nobody', amount: 4000)).error, contains('registered'));
+    expect((await repo.editEntry(e, type: EntryType.expense, date: '2026-12-05', who: 'Snacks', amount: 4000)).error, contains('future'));
+    expect(server.entries, hasLength(1));
   });
 
   test('undo voids on the server and the entry leaves the books', () async {

@@ -1,4 +1,5 @@
 import os
+from contextlib import contextmanager
 
 import psycopg
 from psycopg.rows import dict_row
@@ -17,6 +18,12 @@ class Db:
         with self.conn.cursor() as cur:
             cur.execute(text, params)
             return cur.fetchall() if cur.description else []
+
+    @contextmanager
+    def tx(self):
+        """Everything inside commits together or not at all."""
+        with self.conn.transaction():
+            yield
 
     def close(self) -> None:
         self.conn.close()
