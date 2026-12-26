@@ -632,8 +632,12 @@ V.settings = async () => {
       <label class="f" for="sOver">A loan is overdue after (days)</label><input class="in" id="sOver" inputmode="numeric" value="${r.overdueDays}"></div>
     <div class="card"><div class="ch"><h2>Expense categories</h2></div><div class="cats" id="cats"></div><div class="row"><input class="in" id="newCat" maxlength="30" placeholder="New category" aria-label="New category"><button class="btn" id="addCat">${I('add')}Add</button></div>
       <p class="help">Removing a category does not touch old entries. It just stops being offered.</p></div>
+    <div class="card"><div class="ch"><h2>Email alerts</h2>${r.mail.configured ? `<span class="pill pos">${I('check')}Set up</span>` : `<span class="pill warn">${I('alert')}Not set up</span>`}</div>
+      ${r.mail.configured ? `<div class="kv small"><span class="mute">Sends from</span><b>${esc(r.mail.from)}</b></div><div class="kv small"><span class="mute">Delivers to</span><b>${esc(r.mail.to)}</b></div>
+      <p class="help" style="margin-bottom:16px">Sends one test message now, to check the connection. It is not added to the change log or the email thread.</p>${btn('mtest', 'mail', 'Send test email')}<div class="err" id="mtErr" role="alert" style="margin-top:10px"></div>`
+      : `<p class="mute small">Changes are logged, but not mailed. Set <b>OWNER_EMAIL</b>, <b>SMTP_USER</b> and <b>SMTP_PASSWORD</b> on Vercel, redeploy, and the test button appears here.</p>`}</div>
     <div class="card"><div class="ch"><h2>Security</h2></div><p class="mute small" style="margin-bottom:16px">Your admin pattern is changed in the app: Settings → Admin dashboard. A wrong pattern 5 times locks that device for a minute.</p>${btn('exp', 'download', 'Download all data (CSV)')}</div>
-    <div class="card"><div class="ch"><h2>Save</h2></div><p class="mute small" style="margin-bottom:16px">Changes apply to both phones within a minute and are written to the activity log.</p><button class="btn primary block" id="sSave">Save settings</button><div class="err" id="sErr" role="alert" style="margin-top:10px"></div></div></div>`;
+    <div class="card span2"><div class="ch"><h2>Save</h2></div><p class="mute small" style="margin-bottom:16px">Changes apply to both phones within a minute and are written to the activity log.</p><button class="btn primary block" id="sSave">Save settings</button><div class="err" id="sErr" role="alert" style="margin-top:10px"></div></div></div>`;
 };
 V.settings.after = () => {
   const paint = () => { $('cats').innerHTML = window._cats.length ? window._cats.map((c, i) => `<span>${esc(c)}<button data-i="${i}" aria-label="Remove ${esc(c)}">${I('x')}</button></span>`).join('') : '<span class="dim small" style="border:0;background:none">No categories yet.</span>'; document.querySelectorAll('#cats button').forEach((b) => b.onclick = () => { window._cats.splice(+b.dataset.i, 1); paint(); }); };
@@ -642,6 +646,12 @@ V.settings.after = () => {
   $('addCat').onclick = add; $('newCat').onkeydown = (e) => { if (e.key === 'Enter') add(); };
   $('sOpen').oninput = (e) => { const v = e.target.value.replace(/\D/g, ''); e.target.value = v ? n0(v) : ''; };
   $('exp').onclick = exportCsv;
+  if ($('mtest')) $('mtest').onclick = async () => {
+    $('mtErr').textContent = ''; busy($('mtest'), true, 'Sending');
+    const r = await post({ action: 'mail_test' });
+    busy($('mtest'), false);
+    if (r.ok) toast('Test email sent. Check your inbox (and spam).'); else { $('mtErr').textContent = r.error || 'Could not send.'; toast('Test email failed.', true); }
+  };
   $('sSave').onclick = async () => {
     busy($('sSave'), true, 'Saving');
     const r = await post({ action: 'settings_save', center: $('sName').value, opening: parseInt($('sOpen').value.replace(/\D/g, ''), 10) || 0, start: $('sStart').value, overdueDays: parseInt($('sOver').value, 10) || 0, categories: window._cats });

@@ -118,3 +118,21 @@ def test_from_env_needs_all_three_settings(monkeypatch):
     monkeypatch.setenv("OWNER_EMAIL", "me@example.com")
     m = Mailer.from_env()
     assert m.password == "abcdefghijklmnop" and m.host == "smtp.gmail.com"
+
+
+def test_test_email_checks_the_connection_without_touching_the_log_or_thread(api, db, smtp):
+    tok = api.make_token("RWIGEMA", admin=True)
+    r = admin.handle(api, {"action": "mail_test", "token": tok})[1]
+    assert r["ok"] and r["mail"] == {"configured": True, "to": "o\u2022\u2022\u2022@example.com", "from": "s\u2022\u2022\u2022@example.com"}
+    assert len(smtp.sent) == 1 and smtp.sent[0]["Subject"] == "IB Hub test email" and smtp.sent[0]["In-Reply-To"] is None
+    assert db.query("select count(*)::int as n from activity")[0]["n"] == 0
+    smtp.down = True
+    bad = admin.handle(api, {"action": "mail_test", "token": tok})[1]
+    assert not bad["ok"] and "Could not reach" in bad["error"]
+    assert admin.handle(api, {"action": "settings", "token": tok})[1]["mail"]["configured"] is True
+
+
+def test_test_email_says_so_when_mail_is_not_set_up(api):
+    api.mailer = None
+    r = admin.handle(api, {"action": "mail_test", "token": api.make_token("RWIGEMA", admin=True)})
+    assert not r[1]["ok"] and "not set up" in r[1]["error"]

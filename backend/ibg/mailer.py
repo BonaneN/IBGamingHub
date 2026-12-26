@@ -49,6 +49,27 @@ class Mailer:
             s.login(self.user, self.password)
             s.send_message(msg)
 
+    @staticmethod
+    def mask(addr: str) -> str:
+        name, _, dom = addr.partition("@")
+        return f"{name[:1]}\u2022\u2022\u2022@{dom}" if dom else "\u2022\u2022\u2022"
+
+    def send_test(self, when: str) -> dict:
+        """A one-off message to check the connection. Not part of the thread and not written to the activity log."""
+        m = EmailMessage()
+        m["From"], m["To"], m["Subject"] = f"IB Hub <{self.user}>", self.to, "IB Hub test email"
+        m.set_content(f"This is a test from the IB Hub admin dashboard, sent {when}.\n\nIf you can read this, emails about changes will reach you.\n"
+                      + (f"\n{self.site}/admin/\n" if self.site else ""))
+        try:
+            self.deliver(m)
+        except smtplib.SMTPAuthenticationError:
+            return {"ok": False, "error": "The mail server refused the sign-in. SMTP_USER must be the full Gmail address that created the App password, and SMTP_PASSWORD the 16-letter App password, not your normal password."}
+        except (OSError, smtplib.SMTPConnectError) as err:
+            return {"ok": False, "error": f"Could not reach the mail server {self.host}:{self.port} ({type(err).__name__}). Check SMTP_HOST and SMTP_PORT."}
+        except Exception as err:  # noqa: BLE001
+            return {"ok": False, "error": (str(err)[:160] or type(err).__name__)}
+        return {"ok": True}
+
     def send_pending(self, db, now_ms: float) -> dict:
         """Send every unsent notification in order. Stops at the first failure so the thread stays in order."""
         if not db.query("select pg_try_advisory_lock(%s) as got", (LOCK,))[0]["got"]:

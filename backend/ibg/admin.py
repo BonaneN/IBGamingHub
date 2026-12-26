@@ -4,6 +4,7 @@ import csv
 import io
 import json
 import re
+from datetime import datetime, timezone
 
 from . import forecast as fc
 from . import users as users_mod
@@ -325,6 +326,11 @@ def settings_view(api: Api) -> dict:
     return {"center": s["center"], "opening": s["opening"], "start": s["start"], "overdueDays": s["overdueDays"], "categories": s["categories"]}
 
 
+def mail_info(api: Api) -> dict:
+    m = api.mailer
+    return {"configured": bool(m), "to": m.mask(m.to) if m else "", "from": m.mask(m.user) if m else ""}
+
+
 def settings_save(api: Api, user: dict, body: dict) -> Result:
     old = settings_view(api)
     center = re.sub(r"\s+", " ", str(body.get("center", old["center"]))).strip()
@@ -398,7 +404,12 @@ def handle(api: Api, body) -> Result:
             api.log_admin(user, f"issued a setup code for {name}")
             return ok(code=code, **team_list(api))
         if action == "settings":
-            return ok(**settings_view(api))
+            return ok(**settings_view(api), mail=mail_info(api))
+        if action == "mail_test":
+            if not api.mailer:
+                return fail(400, "rule", "Email is not set up. Set OWNER_EMAIL, SMTP_USER and SMTP_PASSWORD on Vercel, then redeploy.")
+            r = api.mailer.send_test(datetime.fromtimestamp(api.now() / 1000, timezone.utc).strftime("%d %b %Y %H:%M UTC"))
+            return ok(sent=True, mail=mail_info(api)) if r["ok"] else fail(502, "mail", r["error"])
         if action == "settings_save":
             return settings_save(api, user, body)
         if action == "overview":
