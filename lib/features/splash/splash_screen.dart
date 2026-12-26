@@ -1,12 +1,9 @@
 import 'dart:math' as math;
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:url_launcher/url_launcher.dart';
 
-import '../../core/config.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/game.dart';
@@ -45,8 +42,6 @@ class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMix
   late final AnimationController _loop = AnimationController(vsync: this, duration: const Duration(milliseconds: 2600))..repeat();
   late final AnimationController _intro = AnimationController(vsync: this, duration: const Duration(milliseconds: 1500))..forward();
   bool _tapped = false, _finishing = false;
-  /// Only the website offers the Android file, and not to iPhones, which cannot install it.
-  final bool _offerApk = kIsWeb && defaultTargetPlatform != TargetPlatform.iOS;
   int _tip = 0;
 
   @override
@@ -146,12 +141,6 @@ class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMix
                         ),
                       ),
                     ),
-                    if (_offerApk)
-                      TextButton.icon(
-                        onPressed: () => launchUrl(Uri.base.resolve(kApkPath)),
-                        icon: Icon(Icons.android_rounded, size: 18, color: b.muted),
-                        label: Text('Get the Android app', style: TextStyle(color: b.muted, fontWeight: FontWeight.w700, fontSize: 13)),
-                      ),
                     const SizedBox(height: 10),
                   ]),
                 ),

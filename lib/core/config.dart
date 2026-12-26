@@ -3,9 +3,6 @@
 ///   --dart-define=IBG_API=https://your-site.vercel.app/api/rpc   (see backend/README.md)
 const String kApiUrl = String.fromEnvironment('IBG_API', defaultValue: '/api/rpc');
 
-/// The Android app file the website serves.
-const String kApkPath = '/ibg-hub.apk';
-
 /// First day covered by the books. Cash in hand is counted from here.
 const String kWorkbookStart = '2026-11-01';
 

@@ -75,6 +75,24 @@
     window.addEventListener('flutter-first-frame', function () { var b = document.getElementById('boot'); if (b) { b.classList.add('gone'); setTimeout(function () { b.remove(); }, 400); } });
     setTimeout(function () { var b = document.getElementById('boot'); if (b) b.classList.add('gone'); }, 12000);
 
+    // Self-updating: when a new version is deployed, the open app reloads onto it (never while someone is typing).
+    (function () {
+      var base = null, pending = false, done = false;
+      function sig() {
+        return fetch('flutter_bootstrap.js?_=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : null; }).then(function (t) {
+          if (!t) return null; var h = 5381; for (var i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0; return String(h);
+        }).catch(function () { return null; });
+      }
+      function typing() { var a = document.activeElement; return !!a && /^(input|textarea)$/i.test(a.tagName); }
+      function apply() { if (!pending || done) return; if (document.hidden || !typing()) { done = true; location.reload(); } }
+      function check() { sig().then(function (v) { if (!v) return; if (base === null) { base = v; return; } if (v !== base) { pending = true; apply(); } }); }
+      check();
+      setInterval(check, 5 * 60 * 1000);
+      setInterval(apply, 4000);
+      document.addEventListener('visibilitychange', function () { if (document.hidden) apply(); else check(); });
+      window.addEventListener('online', check);
+    })();
+
     // "Add to home screen": Android/desktop Chrome asks natively; iPhone needs the Share menu, so we explain it.
     (function () {
       var KEY = 'ibg_install_until', DAY = 864e5, WEEK = 7 * DAY, timer = null;

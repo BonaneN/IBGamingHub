@@ -1,11 +1,11 @@
 # IB Hub
 
-The books for IB Gaming Hub, for two people. It is a website (works on any phone or computer, and can be added to the home screen) plus an Android app, both talking to one backend and one database. Everything is online: there is no offline mode.
+The books for IB Gaming Hub, for two people. It is a website (works on any phone or computer, and can be added to the home screen) talking to one backend and one database. Everything is online: there is no offline mode.
 
 ```
 Website (Flutter web)  ─┐
-Android app (same code) ─┼─>  FastAPI on Vercel  ─>  Neon Postgres
-Owner's predictions page ┘        │
+Admin dashboard         ─┴─>  FastAPI on Vercel  ─>  Neon Postgres
+                                  │
                                   └─ trains the income model every night
 ```
 
@@ -35,7 +35,7 @@ The app never mentions predictions or the log. They are separate pages on the we
 - **Android (Chrome):** a small "Add IB Hub to your home screen" bar appears on the opening screen; tap **Add**. (Or Chrome menu -> Install app.)
 - **iPhone (Safari):** the bar explains it: Share -> **Add to Home Screen**.
 - **Computer (Chrome/Edge):** the install icon in the address bar.
-It opens full screen with its own icon. On a wide screen the app stays a phone-width column in the middle.
+It opens full screen with its own icon. **It updates itself**: every deploy is picked up the next time the app is opened, and an app that is already open checks every 5 minutes (and whenever you switch back to it) and reloads itself, so nobody has to remove and re-add it. On a wide screen the app stays a phone-width column in the middle.
 
 ## Sign-in and setting your own symbols
 
@@ -66,8 +66,7 @@ The sign-in screen shows exactly two profiles, **RWIGEMA** and **IBRAH**. Each p
    - `DATABASE_URL` the Neon string
    - `SESSION_SECRET` any long random text (32+ characters; changing it signs everyone out)
    - `CRON_SECRET` another random text (Vercel sends it with the nightly training call)
-4. **Android app**, after you know the site address: `scripts/build_apk.sh https://your-site.vercel.app`, then deploy again so the file `public/ibg-hub.apk` goes online. The website offers it as **Get the Android app** on its opening screen (Android phones and computers only; iPhones use Share → Add to Home Screen).
-5. **Website changes**: `scripts/build_web.sh` rebuilds the Flutter site into `public/`.
+4. **Website changes**: `scripts/build_web.sh` rebuilds the Flutter site into `public/`.
 
 ## If your network blocks `vercel.app` (Airtel): free Cloudflare front door
 
@@ -76,7 +75,7 @@ The sign-in screen shows exactly two profiles, **RWIGEMA** and **IBRAH**. Each p
 1. cloudflare.com -> sign up (free, no card) -> Workers & Pages -> Create -> Worker -> name it `ib-hub` -> Deploy, then **Edit code**, paste all of `edge/worker.js`, Deploy.
 2. Worker -> Settings -> Variables: `UPSTREAM` = your Vercel address (`https://ib-gaming-hub.vercel.app`), `PROXY_SECRET` = a long random text.
 3. On Vercel add the same `PROXY_SECRET` (Project -> Settings -> Environment Variables) and redeploy. This lets the app see each person's real address, so the wrong-code limit stays per person.
-4. Use `https://ib-hub.<your-name>.workers.dev` everywhere: on phones, as the Android app address (`scripts/build_apk.sh https://ib-hub.<your-name>.workers.dev`), and in the browser.
+4. Use `https://ib-hub.<your-name>.workers.dev` everywhere: on phones and in the browser.
 
 ## The predictions (owner only: `/predictions/`)
 

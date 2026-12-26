@@ -5,7 +5,7 @@ cd "$(dirname "$0")/../.."
 flutter build web --release
 cd backend
 keep=$(mktemp -d)
-for f in predictions admin ibg-hub.apk; do [ -e "public/$f" ] && cp -r "public/$f" "$keep/"; done
+for f in predictions admin; do [ -e "public/$f" ] && cp -r "public/$f" "$keep/"; done
 rm -rf public && mkdir public
 cp -r ../build/web/. public/
 cp -r "$keep"/. public/
