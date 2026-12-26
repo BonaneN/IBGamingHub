@@ -2,113 +2,170 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>IB Hub · Activity</title>
+<meta name="theme-color" content="#070b1a">
+<title>IB Hub · Admin</title>
 <style>
-  :root { --bg:#0b1020; --card:#141b33; --line:#232c4d; --text:#eef1ff; --mute:#8d97c4; --t:#3ddc97; --o:#ff7a66; --x:#7b93ff; --s:#d98cf0; --warn:#ffb84d; }
-  * { box-sizing: border-box; }
-  body { margin:0; background:radial-gradient(1200px 600px at 50% -10%, #1c2760 0%, var(--bg) 60%) fixed; color:var(--text); font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; }
+  :root { --bg:#070b1a; --card:rgba(255,255,255,.04); --card2:rgba(255,255,255,.07); --line:rgba(255,255,255,.09); --text:#eef1ff; --mute:#8d97c4; --dim:#5d6794;
+          --t:#3ddc97; --o:#ff7a66; --x:#7b93ff; --s:#d98cf0; --warn:#ffb84d; --grad:linear-gradient(135deg,#7b93ff,#d98cf0); }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html { color-scheme:dark; }
+  body { margin:0; color:var(--text); font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif; background:var(--bg);
+         background-image:radial-gradient(900px 500px at 85% -10%,rgba(123,147,255,.18),transparent 60%),radial-gradient(700px 500px at -10% 30%,rgba(217,140,240,.10),transparent 60%); background-attachment:fixed; }
   [hidden] { display:none !important; }
-  .wrap { max-width:1000px; margin:0 auto; padding:20px 16px 60px; }
-  h1 { font-size:22px; margin:0; letter-spacing:-.3px; }
-  h2 { font-size:13px; text-transform:uppercase; letter-spacing:1.4px; color:var(--mute); margin:0 0 12px; font-weight:700; }
-  .top { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:18px; }
-  .top .sp { flex:1; }
-  button { font:inherit; color:var(--text); background:#1d2750; border:1px solid var(--line); padding:8px 14px; border-radius:10px; cursor:pointer; }
-  button:hover { background:#26336a; }
-  button.primary { background:var(--x); color:#0b1020; border-color:var(--x); font-weight:700; }
+  h1,h2,h3 { margin:0; letter-spacing:-.02em; }
+  button, select, input, textarea { font:inherit; color:var(--text); }
+  button { cursor:pointer; background:var(--card2); border:1px solid var(--line); border-radius:12px; padding:9px 15px; transition:.15s; }
+  button:hover { background:rgba(255,255,255,.12); }
+  button.primary { background:var(--grad); color:#0b1020; border:0; font-weight:700; }
+  button.primary:hover { filter:brightness(1.08); }
+  button.danger { color:var(--o); } button.ghost { background:transparent; }
   button:disabled { opacity:.5; cursor:default; }
-  .grid { display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:18px; }
-  .wide { grid-column:1/-1; }
-  .chip { display:inline-block; padding:3px 10px; border-radius:99px; font-size:12px; font-weight:700; background:#25305f; }
-  .chip.collecting { background:#3a2f12; color:var(--warn); } .chip.learning, .chip.daily_checking { background:#2b2a55; color:var(--x); } .chip.daily_ready { background:#12382b; color:var(--t); }
-  .big { font-size:30px; font-weight:800; letter-spacing:-.8px; }
-  .mute { color:var(--mute); } .small { font-size:13px; }
-  .bar { height:12px; background:#0c1230; border-radius:99px; position:relative; overflow:visible; margin:8px 0 4px; }
-  .bar > i { display:block; height:100%; border-radius:99px; background:linear-gradient(90deg,var(--x),var(--s)); }
-  .bar > b { position:absolute; top:-4px; width:2px; height:20px; background:var(--t); }
-  table { width:100%; border-collapse:collapse; } th,td { text-align:left; padding:7px 6px; border-bottom:1px solid var(--line); font-variant-numeric:tabular-nums; } th { color:var(--mute); font-weight:600; font-size:12px; } td.r, th.r { text-align:right; }
+  input, select, textarea { background:rgba(0,0,0,.3); border:1px solid var(--line); border-radius:12px; padding:10px 12px; width:100%; outline:none; }
+  input:focus, select:focus, textarea:focus { border-color:var(--x); box-shadow:0 0 0 3px rgba(123,147,255,.2); }
+  label.f { display:block; font-size:12px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--mute); margin:14px 0 6px; }
+  .mute { color:var(--mute); } .dim { color:var(--dim); } .small { font-size:13px; } .num { font-variant-numeric:tabular-nums; }
   .pos { color:var(--t); } .neg { color:var(--o); }
-  .tabs { display:flex; gap:6px; margin-bottom:8px; } .tabs button { padding:5px 12px; font-size:13px; } .tabs button.on { background:var(--x); color:#0b1020; border-color:var(--x); }
-  input { font:inherit; color:var(--text); background:#0c1230; border:1px solid var(--line); border-radius:10px; padding:8px 10px; width:100%; }
-  .row { display:flex; gap:8px; flex-wrap:wrap; } .row > * { flex:1 1 110px; }
-  svg text { fill:var(--mute); font-size:10px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:22px; padding:20px; backdrop-filter:blur(10px); }
+  .card h3 { font-size:12px; text-transform:uppercase; letter-spacing:.12em; color:var(--mute); font-weight:700; margin-bottom:14px; }
+  .chip { display:inline-block; padding:3px 10px; border-radius:99px; font-size:12px; font-weight:700; background:rgba(255,255,255,.08); }
+  .chip.t { background:rgba(61,220,151,.14); color:var(--t); } .chip.o { background:rgba(255,122,102,.14); color:var(--o); }
+  .chip.w { background:rgba(255,184,77,.14); color:var(--warn); } .chip.x { background:rgba(123,147,255,.16); color:var(--x); } .chip.s { background:rgba(217,140,240,.16); color:var(--s); }
+
+  /* layout */
+  .shell { display:grid; grid-template-columns:248px 1fr; min-height:100vh; }
+  aside { position:sticky; top:0; height:100vh; padding:22px 16px; border-right:1px solid var(--line); display:flex; flex-direction:column; gap:6px; background:rgba(7,11,26,.6); backdrop-filter:blur(14px); }
+  .brand { display:flex; align-items:center; gap:12px; padding:4px 10px 18px; }
+  .logo { width:38px; height:38px; border-radius:12px; background:var(--grad); display:grid; place-items:center; color:#0b1020; font-weight:900; }
+  .brand b { display:block; font-size:16px; letter-spacing:-.02em; } .brand span { font-size:12px; color:var(--mute); }
+  nav a { display:flex; align-items:center; gap:12px; padding:11px 12px; border-radius:14px; color:var(--mute); text-decoration:none; font-weight:600; transition:.15s; }
+  nav a svg { width:20px; height:20px; flex:none; }
+  nav a:hover { background:var(--card); color:var(--text); }
+  nav a.on { background:linear-gradient(135deg,rgba(123,147,255,.22),rgba(217,140,240,.14)); color:var(--text); box-shadow:inset 0 0 0 1px rgba(123,147,255,.3); }
+  .side-foot { margin-top:auto; display:grid; gap:8px; }
+  main { padding:30px clamp(16px,3.2vw,44px) 60px; max-width:1240px; width:100%; }
+  .head { display:flex; align-items:flex-end; gap:12px; flex-wrap:wrap; margin-bottom:22px; }
+  .head h1 { font-size:clamp(24px,3vw,32px); } .head .sp { flex:1; }
+  .grid { display:grid; gap:16px; } .g4 { grid-template-columns:repeat(auto-fit,minmax(165px,1fr)); } .g2 { grid-template-columns:repeat(auto-fit,minmax(340px,1fr)); }
+  .span2 { grid-column:span 2; } @media (max-width:760px) { .span2 { grid-column:auto; } }
+  .kpi .l { font-size:13px; color:var(--mute); font-weight:600; } .kpi .v { font-size:30px; font-weight:800; letter-spacing:-.03em; margin:4px 0 2px; }
+  .kpi.hero { background:linear-gradient(135deg,rgba(123,147,255,.26),rgba(217,140,240,.16)); border-color:rgba(123,147,255,.35); }
+  .kpi.hero .v { font-size:38px; }
+  @media (max-width:760px) { .kpi.hero { grid-column:1 / -1; } .kpi .v { font-size:24px; } .card { padding:16px; } }
+  .bar { height:8px; border-radius:99px; background:rgba(255,255,255,.07); overflow:hidden; } .bar i { display:block; height:100%; background:var(--grad); border-radius:99px; }
+  .row { display:flex; align-items:center; gap:10px; } .row.sp { justify-content:space-between; } .wrap { flex-wrap:wrap; }
+  .list > div { display:flex; align-items:center; gap:12px; padding:11px 0; border-bottom:1px solid var(--line); } .list > div:last-child { border:0; }
+  .av { width:36px; height:36px; border-radius:12px; display:grid; place-items:center; font-weight:800; background:rgba(123,147,255,.18); color:var(--x); flex:none; }
+  .empty { padding:30px 10px; text-align:center; color:var(--mute); }
+
+  /* tables as rows */
+  .tbl .tr { display:grid; grid-template-columns:var(--cols); gap:12px; align-items:center; padding:12px 6px; border-bottom:1px solid var(--line); }
+  .tbl .th { color:var(--dim); font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.08em; padding-top:2px; }
+  .tbl .tr:not(.th):hover { background:rgba(255,255,255,.03); }
+  .tbl .r { text-align:right; } .tbl .gone { opacity:.5; text-decoration:line-through; text-decoration-color:rgba(255,255,255,.3); }
+  .tools { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px; } .tools > * { flex:1 1 130px; min-width:0; } .tools .q { flex:2 1 220px; }
+  .acts { display:flex; gap:6px; justify-content:flex-end; } .acts button { padding:6px 11px; font-size:13px; }
+  @media (max-width:760px) {
+    .tbl .th { display:none; }
+    .tbl .tr { grid-template-columns:1fr auto; grid-template-areas:"a b" "c c" "d d"; }
+    .tbl .tr > :nth-child(n+3) { grid-column:1 / -1; text-align:left; }
+  }
+
+  /* activity */
+  .ev { padding:14px 0; border-bottom:1px solid var(--line); display:grid; gap:6px; } .ev:last-child { border:0; }
+  .ev .top { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .diff { display:grid; grid-template-columns:auto 1fr; gap:3px 14px; font-size:13.5px; } .diff b { color:var(--mute); font-weight:600; }
+  .old { color:var(--o); text-decoration:line-through; text-decoration-color:rgba(255,122,102,.5); } .new { color:var(--t); }
+
+  /* misc */
+  .tabs { display:inline-flex; background:rgba(0,0,0,.25); border:1px solid var(--line); border-radius:14px; padding:4px; gap:4px; }
+  .tabs button { border:0; background:transparent; padding:7px 14px; border-radius:10px; color:var(--mute); } .tabs button.on { background:var(--card2); color:var(--text); }
+  .cats { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px; }
+  .cats span { display:inline-flex; gap:8px; align-items:center; padding:6px 8px 6px 12px; border-radius:99px; background:var(--card2); border:1px solid var(--line); }
+  .cats span button { padding:0 6px; border:0; background:transparent; color:var(--mute); font-size:16px; line-height:1; }
+  dialog { border:1px solid var(--line); border-radius:24px; background:#0e1430; color:var(--text); padding:24px; width:min(480px,94vw); box-shadow:0 30px 80px rgba(0,0,0,.6); }
+  dialog::backdrop { background:rgba(3,5,14,.7); backdrop-filter:blur(4px); }
+  .code { font:800 40px/1 ui-monospace,monospace; letter-spacing:.14em; text-align:center; padding:18px; border-radius:16px; background:rgba(0,0,0,.35); border:1px dashed var(--x); margin:14px 0; user-select:all; }
+  .toast { position:fixed; left:50%; bottom:calc(22px + env(safe-area-inset-bottom)); transform:translateX(-50%) translateY(30px); opacity:0; transition:.3s; z-index:99; padding:12px 18px; border-radius:14px; background:#1b2552; border:1px solid var(--line); box-shadow:0 12px 40px rgba(0,0,0,.5); font-weight:600; }
+  .toast.show { opacity:1; transform:translateX(-50%); } .toast.bad { background:#3a1d22; color:var(--o); }
+  .notice { background:rgba(255,184,77,.12); color:var(--warn); border-radius:14px; padding:11px 15px; font-size:14px; margin-bottom:16px; }
   .err { color:var(--o); min-height:20px; }
+  svg text { fill:var(--dim); font-size:10.5px; }
+  @media (max-width:900px) {
+    .shell { grid-template-columns:1fr; }
+    aside { position:fixed; z-index:50; inset:auto 0 0 0; height:auto; flex-direction:row; padding:8px 8px calc(8px + env(safe-area-inset-bottom)); border-right:0; border-top:1px solid var(--line); background:rgba(7,11,26,.92); overflow-x:auto; gap:2px; }
+    .brand, .side-foot { display:none; }
+    nav { display:flex; width:100%; justify-content:space-between; }
+    nav a { flex-direction:column; gap:3px; font-size:11px; padding:7px 8px; flex:1; align-items:center; min-width:52px; }
+    main { padding-bottom:110px; }
+  }
   /* sign-in */
-  #login { min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:20px; }
+  #login { min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:20px; text-align:center; }
   .slots { display:flex; gap:14px; height:26px; } .slots i { width:18px; height:18px; border-radius:50%; border:2px solid #4b5584; transition:.2s; } .slots i.on { background:var(--x); border-color:var(--x); box-shadow:0 0 14px var(--x); }
   .pad { position:relative; width:290px; height:290px; border-radius:50%; background:rgba(255,255,255,.04); border:1px solid #2a3363; }
   .pad button.sym { position:absolute; width:84px; height:84px; border-radius:50%; padding:0; display:grid; place-items:center; border:2.5px solid; background:rgba(255,255,255,.05); }
   .pad .back { position:absolute; left:115px; top:115px; width:60px; height:60px; border-radius:50%; padding:0; }
   .shake { animation:shake .4s; } @keyframes shake { 20%{transform:translateX(-10px)} 40%{transform:translateX(10px)} 60%{transform:translateX(-8px)} 80%{transform:translateX(8px)} }
-  .tag { display:inline-block; padding:2px 9px; border-radius:99px; font-size:12px; font-weight:700; }
-  .tag.edit { background:#3a2f12; color:var(--warn); } .tag.delete { background:#3b1d22; color:var(--o); } .tag.add { background:#12382b; color:var(--t); }
-  .ev { padding:12px 0; border-bottom:1px solid var(--line); display:grid; gap:4px; }
-  .ev .head { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
-  .diff { display:grid; grid-template-columns:auto 1fr; gap:2px 10px; font-size:13px; }
-  .diff b { color:var(--mute); font-weight:600; }
-  .old { color:var(--o); text-decoration:line-through; text-decoration-color:#ff7a6688; } .new { color:var(--t); }
-  .mail { font-size:12px; } .mail.ok { color:var(--t); } .mail.wait { color:var(--warn); } .mail.off { color:var(--mute); }
-  select { font:inherit; color:var(--text); background:#0c1230; border:1px solid var(--line); border-radius:10px; padding:8px 10px; }
-  .stats { display:flex; gap:22px; flex-wrap:wrap; } .stats div { min-width:80px; }
-  .notice { background:#3a2f12; color:var(--warn); border-radius:12px; padding:10px 14px; font-size:14px; }
-  a.btn { font:inherit; color:var(--text); background:#1d2750; border:1px solid var(--line); padding:8px 14px; border-radius:10px; text-decoration:none; }
+  .fade { animation:fade .35s ease-out; } @keyframes fade { from { opacity:0; transform:translateY(8px); } }
 </style>
 </head>
 <body>
 
 <div id="login" hidden>
-  <h1>Activity log</h1>
-  <div class="mute">Owner only. Tap your four symbols.</div>
+  <div class="logo" style="width:56px;height:56px;border-radius:18px;font-size:22px">IB</div>
+  <h1>Admin dashboard</h1>
+  <div class="mute">Tap your <b>admin</b> pattern. It is separate from the one you sign in with.</div>
   <div class="slots" id="slots"><i></i><i></i><i></i><i></i></div>
   <div class="err" id="loginErr"></div>
   <div class="pad" id="pad"></div>
 </div>
 
-<div id="app" class="wrap" hidden>
-  <div class="top">
-    <h1>Activity log</h1>
-    <span class="sp"></span>
-    <a class="btn" href="/predictions/">Predictions</a>
-    <button id="out">Sign out</button>
-  </div>
-  <div class="err" id="err"></div>
-  <div id="mailNote" class="notice" hidden style="margin-bottom:14px"></div>
-  <div class="grid">
-    <div class="card wide">
-      <h2>Summary</h2>
-      <div class="stats" id="stats"></div>
+<div class="shell" id="app" hidden>
+  <aside>
+    <div class="brand"><div class="logo">IB</div><div><b id="center">IB Gaming Hub</b><span>Admin</span></div></div>
+    <nav id="nav"></nav>
+    <div class="side-foot">
+      <button id="out" class="ghost">Sign out</button>
     </div>
-    <div class="card wide">
-      <div class="top" style="margin-bottom:6px">
-        <h2 style="margin:0">Every change</h2><span class="sp"></span>
-        <select id="fActor"><option value="">Everyone</option></select>
-        <select id="fKind"><option value="">All actions</option><option value="edit">Changed</option><option value="delete">Deleted</option><option value="add">Added</option></select>
-        <label class="small mute" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="fAmt" style="width:auto"> amount changed</label>
-        <button id="resend" hidden>Resend unsent emails</button>
-      </div>
-      <div id="list"></div>
-      <div class="top" style="margin:12px 0 0"><button id="more" hidden>Show older</button><span class="small mute" id="count"></span></div>
-    </div>
-  </div>
+  </aside>
+  <main><div id="view"></div></main>
 </div>
+
+<dialog id="dlg"></dialog>
+<div class="toast" id="toast"></div>
 
 <script>
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const rwf = (n) => Number(n).toLocaleString('en-US') + ' RWF';
-const KIND = { income: 'Income', loan: 'Credit (loan)', payment: 'Payment received', expense: 'Expense' };
-const when = (ms) => new Date(ms).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Kigali' });
+const n0 = (n) => Math.round(Number(n) || 0).toLocaleString('en-US');
+const rwf = (n) => n0(n) + ' RWF';
+const short = (n) => { const a = Math.abs(n); return a >= 1e6 ? (n / 1e6).toFixed(1).replace('.0', '') + 'M' : a >= 1e3 ? Math.round(n / 1e3) + 'k' : String(Math.round(n)); };
+const KIND = { income: 'Income', loan: 'Loan', payment: 'Payment', expense: 'Expense' };
+const KCLS = { income: 'x', loan: 'o', payment: 't', expense: 's' };
+const when = (ms) => ms ? new Date(ms).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Kigali' }) : '–';
+const day = (d) => new Date(d + 'T00:00:00Z').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : 'a' + Date.now() + Math.random().toString(16).slice(2));
 const SHAPES = {
   t: ['#3ddc97', '<path d="M24 8 L42 40 H6 Z" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linejoin="round"/>', 1],
   o: ['#ff7a66', '<circle cx="24" cy="24" r="16" fill="none" stroke="currentColor" stroke-width="4.5"/>', 2],
   x: ['#7b93ff', '<path d="M10 10 L38 38 M38 10 L10 38" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/>', 3],
   s: ['#d98cf0', '<rect x="9" y="9" width="30" height="30" rx="4" fill="none" stroke="currentColor" stroke-width="4.5"/>', 4],
 };
+const ICONS = {
+  overview: '<path d="M3 12l9-8 9 8v8a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+  activity: '<path d="M3 12h4l3-8 4 16 3-8h4"/>',
+  entries: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+  people: '<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M17 4a4 4 0 0 1 0 8M22 21a6 6 0 0 0-4-5.6"/>',
+  team: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
+  forecast: '<path d="M3 17l5-6 4 3 8-9"/><path d="M14 5h6v6"/>',
+  settings: '<circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.5-2.3.9a7 7 0 0 0-2-1.2L14 3h-4l-.6 2.5a7 7 0 0 0-2 1.2l-2.3-.9-2 3.5 2 1.5A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.5 2 3.5 2.3-.9a7 7 0 0 0 2 1.2L10 21h4l.6-2.5a7 7 0 0 0 2-1.2l2.3.9 2-3.5-2-1.5c.1-.4.1-.8.1-1.2z"/>',
+};
+const ROUTES = [['overview', 'Overview'], ['activity', 'Activity'], ['entries', 'Entries'], ['people', 'Customers'], ['forecast', 'Forecast'], ['team', 'Team'], ['settings', 'Settings']];
+
 let token = sessionStorage.getItem('ibg_admin_token');
-let items = [], total = 0, mail = { configured: false, pending: 0 };
+const hashTok = location.hash.match(/[#&]t=([^&]+)/);
+if (hashTok) { token = decodeURIComponent(hashTok[1]); sessionStorage.setItem('ibg_admin_token', token); history.replaceState(null, '', location.pathname + '#overview'); }
 
 async function post(body) {
   const r = await fetch('/api/admin', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...body, token }) });
@@ -117,8 +174,12 @@ async function post(body) {
   return j;
 }
 function signOut() { sessionStorage.removeItem('ibg_admin_token'); token = null; location.reload(); }
+let tt;
+function toast(msg, bad) { const t = $('toast'); t.textContent = msg; t.className = 'toast show' + (bad ? ' bad' : ''); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), 3200); }
+function modal(html) { const d = $('dlg'); d.innerHTML = html; d.showModal(); return d; }
+const closeModal = () => $('dlg').close();
 
-// ---- sign in
+// ---- sign in with the admin pattern
 function buildPad() {
   const pad = $('pad'); let code = '';
   const pos = { t: [103, 12], s: [12, 103], o: [194, 103], x: [103, 194] };
@@ -131,10 +192,10 @@ function buildPad() {
       code += digit; $('loginErr').textContent = '';
       [...$('slots').children].forEach((e, i) => e.classList.toggle('on', i < code.length));
       if (code.length < 4) return;
-      const r = await fetch('/api/rpc', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'login', pin: code }) }).then((x) => x.json()).catch(() => ({ error: 'No connection.' }));
+      const r = await fetch('/api/rpc', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'admin_login', pin: code }) }).then((x) => x.json()).catch(() => ({ error: 'No connection.' }));
       code = ''; [...$('slots').children].forEach((e) => e.classList.remove('on'));
-      if (r.ok && r.role === 'admin') { token = r.token; sessionStorage.setItem('ibg_admin_token', token); start(); }
-      else { $('loginErr').textContent = r.ok ? 'This page is for the owner only.' : r.error || 'Try again.'; pad.classList.remove('shake'); void pad.offsetWidth; pad.classList.add('shake'); }
+      if (r.ok) { token = r.adminToken; sessionStorage.setItem('ibg_admin_token', token); start(); }
+      else { $('loginErr').textContent = r.error || 'Try again.'; pad.classList.remove('shake'); void pad.offsetWidth; pad.classList.add('shake'); }
     };
     pad.appendChild(b);
   }
@@ -143,53 +204,337 @@ function buildPad() {
   pad.appendChild(back);
 }
 
+// ---- charts
+function areaChart(rows) {
+  const W = 760, H = 230, L = 40, B = 24, T = 10, n = rows.length, step = (W - L - 8) / Math.max(1, n - 1);
+  const max = Math.max(1, ...rows.map((r) => Math.max(r.income, r.expenses))) * 1.12;
+  const y = (v) => T + (H - T - B) * (1 - v / max), x = (i) => L + i * step;
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Income and expenses, last 30 days"><defs><linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7b93ff" stop-opacity=".45"/><stop offset="1" stop-color="#7b93ff" stop-opacity="0"/></linearGradient></defs>`;
+  for (let i = 0; i <= 4; i++) { const v = (max / 4) * i; s += `<line x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="rgba(255,255,255,.06)"/><text x="${L - 8}" y="${y(v) + 3}" text-anchor="end">${short(v)}</text>`; }
+  const bw = Math.max(3, step * .5);
+  rows.forEach((r, i) => { if (r.expenses) s += `<rect x="${x(i) - bw / 2}" y="${y(r.expenses)}" width="${bw}" height="${H - B - y(r.expenses)}" rx="2" fill="#ff7a66" opacity=".55"/>`; });
+  const pts = rows.map((r, i) => `${x(i)},${y(r.income)}`).join(' ');
+  s += `<polygon points="${x(0)},${H - B} ${pts} ${x(n - 1)},${H - B}" fill="url(#ag)"/><polyline points="${pts}" fill="none" stroke="#7b93ff" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>`;
+  rows.forEach((r, i) => {
+    s += `<circle cx="${x(i)}" cy="${y(r.income)}" r="3" fill="#0e1430" stroke="#7b93ff" stroke-width="2"/><rect x="${x(i) - step / 2}" y="0" width="${step}" height="${H}" fill="transparent"><title>${day(r.date)}: income ${n0(r.income)}, expenses ${n0(r.expenses)}</title></rect>`;
+    if (i % 5 === 0 || i === n - 1) s += `<text x="${x(i)}" y="${H - 6}" text-anchor="middle">${r.date.slice(5)}</text>`;
+  });
+  return s + '</svg>';
+}
+const PAL = ['#7b93ff', '#d98cf0', '#3ddc97', '#ffb84d', '#ff7a66', '#5fd0ff', '#b6c1ff', '#ff9ad5'];
+function donut(items) {
+  const total = items.reduce((a, c) => a + c.amount, 0);
+  if (!total) return '<div class="empty">No expenses this month yet.</div>';
+  let acc = 0; const R = 54, C = 2 * Math.PI * R;
+  const arcs = items.map((c, i) => { const len = (c.amount / total) * C; const a = `<circle r="${R}" cx="70" cy="70" fill="none" stroke="${PAL[i % PAL.length]}" stroke-width="18" stroke-dasharray="${len} ${C - len}" stroke-dashoffset="${-acc}" transform="rotate(-90 70 70)"><title>${esc(c.name)}: ${n0(c.amount)}</title></circle>`; acc += len; return a; }).join('');
+  return `<div class="row wrap" style="gap:22px"><svg width="140" height="140" viewBox="0 0 140 140"><circle r="${R}" cx="70" cy="70" fill="none" stroke="rgba(255,255,255,.06)" stroke-width="18"/>${arcs}<text x="70" y="68" text-anchor="middle" style="fill:#eef1ff;font-size:15px;font-weight:800">${short(total)}</text><text x="70" y="84" text-anchor="middle">spent</text></svg>
+    <div style="flex:1;min-width:150px">${items.slice(0, 7).map((c, i) => `<div class="row sp small" style="padding:4px 0"><span class="row"><i style="width:10px;height:10px;border-radius:3px;background:${PAL[i % PAL.length]}"></i>${esc(c.name)}</span><b class="num">${n0(c.amount)}</b></div>`).join('')}</div></div>`;
+}
+function countUp(el, to) {
+  const t0 = performance.now(), dur = 700;
+  const step = (t) => { const p = Math.min(1, (t - t0) / dur); el.textContent = n0(to * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
 
-const FIELDS = [['type', 'Kind', (v) => KIND[v] || v], ['who', 'Person / category', (v) => v || '(none)'], ['date', 'Date', (v) => v], ['amount', 'Amount', rwf], ['note', 'Note', (v) => v || '(none)']];
-function diff(e) {
-  if (e.action === 'edit') {
-    return FIELDS.filter(([k]) => e.before[k] !== e.after[k]).map(([k, n, f]) => `<b>${n}</b><span><span class="old">${esc(f(e.before[k]))}</span> → <span class="new">${esc(f(e.after[k]))}</span></span>`).join('');
-  }
-  const r = e.after || e.before;
-  return FIELDS.map(([k, n, f]) => `<b>${n}</b><span>${esc(f(r[k]))}</span>`).join('');
-}
-function mailLine(e) {
-  if (!e.notify) return '<span class="mail off">no email for this one</span>';
-  if (e.emailed) return '<span class="mail ok">✓ emailed to the owner</span>';
-  if (!mail.configured) return '<span class="mail off">email not set up</span>';
-  return `<span class="mail wait">⏳ email not sent yet${e.emailError ? ' (' + esc(e.emailError) + ')' : ''}</span>`;
-}
-function render() {
-  $('list').innerHTML = items.length ? items.map((e) => `<div class="ev"><div class="head"><span class="tag ${e.action}">${{ edit: 'CHANGED', delete: 'DELETED', add: 'ADDED' }[e.action]}</span><b>${esc(e.actor)}</b><span class="mute small">${when(e.at)}</span><span style="flex:1"></span>${mailLine(e)}</div><div class="diff">${diff(e)}</div></div>`).join('') : '<div class="mute" style="padding:14px 0">Nothing has been changed yet.</div>';
-  $('count').textContent = total ? `Showing ${items.length} of ${total}` : '';
-  $('more').hidden = items.length >= total;
-  $('resend').hidden = !mail.pending || !mail.configured;
-  const n = $('mailNote');
-  n.hidden = mail.configured && !mail.pending;
-  n.textContent = !mail.configured ? 'Emails are not set up yet, so changes are logged here but not mailed. Set OWNER_EMAIL, SMTP_USER and SMTP_PASSWORD on the server.' : `${mail.pending} email${mail.pending === 1 ? '' : 's'} could not be sent yet. They go out in order, in the same thread, once the mail server answers.`;
-}
-function filters() { return { actor: $('fActor').value, kind: $('fKind').value, amountChanged: $('fAmt').checked || undefined }; }
-async function load(append) {
-  const r = await post({ action: 'activity', ...filters(), limit: 50, offset: append ? items.length : 0 });
-  if (!r.ok) { $('err').textContent = r.error || 'Could not load.'; return; }
-  $('err').textContent = '';
-  items = append ? items.concat(r.items) : r.items; total = r.total; mail = r.mail;
-  if ($('fActor').options.length === 1) $('fActor').innerHTML += r.actors.map((a) => `<option>${esc(a)}</option>`).join('');
-  const c = r.counts;
-  $('stats').innerHTML = [['Changed', c.edit || 0], ['Deleted', c.delete || 0], ['Added', c.add || 0]].map(([n, v]) => `<div><div class="small mute">${n}</div><div class="big">${v}</div></div>`).join('');
-  render();
-}
-async function start() { $('login').hidden = true; $('app').hidden = false; await load(false); }
+// ---- views
+const V = {};
+const head = (title, sub, extra = '') => `<div class="head"><div><h1>${title}</h1>${sub ? `<div class="mute">${sub}</div>` : ''}</div><div class="sp"></div>${extra}</div>`;
 
-for (const id of ['fActor', 'fKind', 'fAmt']) $(id).onchange = () => load(false);
-$('more').onclick = () => load(true);
-$('out').onclick = signOut;
-$('resend').onclick = async () => {
-  $('resend').disabled = true;
-  const r = await post({ action: 'resend', ...filters(), limit: 50 });
-  $('resend').disabled = false;
-  if (r.ok) { items = r.items; total = r.total; mail = r.mail; render(); if (r.failed) $('err').textContent = 'The mail server did not accept them. Check the mail settings.'; }
+V.overview = async () => {
+  const [d, f, a] = await Promise.all([post({ action: 'dashboard' }), post({ action: 'overview' }), post({ action: 'activity', limit: 6 })]);
+  if (!d.ok) return `<div class="notice">${esc(d.error || 'Could not load.')}</div>`;
+  $('center').textContent = d.center;
+  const m = d.month, owed = d.balance.owed, maxOwed = Math.max(1, ...d.owing.map((o) => o.owed));
+  const fc = f.ok ? `<div class="row sp wrap"><span class="chip ${{ daily_ready: 't', collecting: 'w' }[f.stage] || 'x'}">${esc({ collecting: 'Collecting data', learning: 'Learning', daily_checking: 'Checking accuracy', daily_ready: 'Predictions ready' }[f.stage])}</span><a href="#forecast" class="small" style="color:var(--x)">Open forecast →</a></div>
+      <p class="mute" style="margin:10px 0">${esc(f.message)}</p>
+      ${(f.upcoming || []).slice(0, 4).map((u) => `<div class="row sp small" style="padding:5px 0"><span class="mute">${day(u.date)}</span><b class="num">${n0(u.predicted)}</b></div>`).join('') || ''}` : '<div class="empty">Forecast unavailable.</div>';
+  const act = a.ok && a.items.length ? a.items.map((e) => `<div><span class="chip ${TAGC[e.action]}">${TAGT[e.action]}</span><div style="flex:1;min-width:0"><div class="small">${esc(e.summary)}</div><div class="dim small">${when(e.at)}</div></div></div>`).join('') : '<div class="empty">Nothing yet.</div>';
+  setTimeout(() => { document.querySelectorAll('[data-count]').forEach((el) => countUp(el, +el.dataset.count)); }, 0);
+  return head(`Good ${new Date().getHours() < 12 ? 'morning' : new Date().getHours() < 18 ? 'afternoon' : 'evening'}`, `${esc(d.center)} · ${day(d.today)}`) + `
+  <div class="grid g4 fade">
+    <div class="card kpi hero"><div class="l">Total balance</div><div class="v num"><span data-count="${d.balance.total}">0</span> <small class="mute" style="font-size:14px">RWF</small></div><div class="small mute">cash plus what customers owe</div></div>
+    <div class="card kpi"><div class="l">Cash in hand</div><div class="v num"><span data-count="${d.balance.cash}">0</span></div><div class="small mute">opening ${n0(d.balance.opening)}</div></div>
+    <div class="card kpi"><div class="l">Customers owe</div><div class="v num neg"><span data-count="${owed}">0</span></div><div class="small mute">${d.owingCount} customer${d.owingCount === 1 ? '' : 's'}</div></div>
+    <div class="card kpi"><div class="l">Net this month</div><div class="v num ${m.net >= 0 ? 'pos' : 'neg'}">${m.net >= 0 ? '+' : '−'}<span data-count="${Math.abs(m.net)}">0</span></div><div class="small mute">after loans and expenses</div></div>
+  </div>
+  <div class="grid g2 fade" style="margin-top:16px">
+    <div class="card span2"><div class="row sp wrap"><h3 style="margin:0">Last 30 days</h3><span class="small mute"><i style="color:#7b93ff">●</i> income &nbsp;<i style="color:#ff7a66">■</i> expenses</span></div>${areaChart(d.series)}</div>
+    <div class="card"><h3>This month</h3>${[['Income', m.income, ''], ['Given on credit', m.loans, 'neg'], ['Collected', m.collected, 'pos'], ['Expenses', m.expenses, 'neg']].map(([l, v, c]) => `<div class="row sp" style="padding:9px 0;border-bottom:1px solid var(--line)"><span class="mute">${l}</span><b class="num ${c}">${n0(v)}</b></div>`).join('')}
+      <div class="row sp" style="padding-top:12px"><span class="mute">Today</span><span class="num small">income <b>${n0(d.day.income)}</b> · expenses <b>${n0(d.day.expenses)}</b></span></div></div>
+    <div class="card"><h3>Where the money went</h3>${donut(d.categories)}</div>
+    <div class="card"><h3>Who owes the most</h3>${d.owing.length ? `<div class="list">${d.owing.map((o) => `<div><div class="av">${esc(o.name[0])}</div><div style="flex:1;min-width:0"><div class="row sp"><b>${esc(o.name)}</b><span class="num">${n0(o.owed)}</span></div><div class="bar" style="margin-top:6px"><i style="width:${(o.owed / maxOwed) * 100}%"></i></div></div></div>`).join('')}</div>` : '<div class="empty">Nobody owes anything.</div>'}</div>
+    <div class="card"><div class="row sp"><h3 style="margin:0">Latest changes</h3><a href="#activity" class="small" style="color:var(--x)">See all →</a></div><div class="list" style="margin-top:8px">${act}</div></div>
+    <div class="card"><h3>Forecast</h3>${fc}</div>
+  </div>`;
 };
 
+const TAGT = { add: 'ADDED', edit: 'CHANGED', delete: 'DELETED', admin: 'ADMIN' };
+const TAGC = { add: 't', edit: 'w', delete: 'o', admin: 's' };
+const FIELDS = [['type', 'Kind', (v) => KIND[v] || v], ['who', 'Person / category', (v) => v || '(none)'], ['date', 'Date', (v) => v], ['amount', 'Amount', rwf], ['note', 'Note', (v) => v || '(none)']];
+function diff(e) {
+  if (e.action === 'edit') return FIELDS.filter(([k]) => e.before[k] !== e.after[k]).map(([k, n, f]) => `<b>${n}</b><span><span class="old">${esc(f(e.before[k]))}</span> → <span class="new">${esc(f(e.after[k]))}</span></span>`).join('');
+  const r = e.after || e.before;
+  return r ? FIELDS.map(([k, n, f]) => `<b>${n}</b><span>${esc(f(r[k]))}</span>`).join('') : '';
+}
+const st = { act: { actor: '', kind: '', amountChanged: false }, ent: { q: '', type: '', status: 'live', by: '', from: '', to: '' } };
+
+V.activity = async () => {
+  const f = st.act;
+  const r = await post({ action: 'activity', actor: f.actor, kind: f.kind, amountChanged: f.amountChanged || undefined, limit: 50, offset: 0 });
+  if (!r.ok) return `<div class="notice">${esc(r.error)}</div>`;
+  const mail = r.mail;
+  const mailLine = (e) => !e.notify ? '<span class="dim small">no email</span>' : e.emailed ? '<span class="pos small">✓ emailed</span>' : !mail.configured ? '<span class="dim small">email not set up</span>' : `<span class="small" style="color:var(--warn)">⏳ not sent${e.emailError ? ' (' + esc(e.emailError) + ')' : ''}</span>`;
+  return head('Activity', 'Every add, change and delete, with who and when', mail.pending && mail.configured ? '<button id="resend">Resend unsent emails</button>' : '') +
+    (!mail.configured ? '<div class="notice">Emails are not set up yet, so changes are logged here but not mailed. Set OWNER_EMAIL, SMTP_USER and SMTP_PASSWORD on the server.</div>' : '') +
+    `<div class="grid g4 fade" style="margin-bottom:16px">${[['Changed', r.counts.edit || 0, 'w'], ['Deleted', r.counts.delete || 0, 'o'], ['Added', r.counts.add || 0, 't'], ['Admin actions', r.counts.admin || 0, 's']].map(([l, v, c]) => `<div class="card kpi"><div class="l">${l}</div><div class="v num">${v}</div></div>`).join('')}</div>
+    <div class="card fade"><div class="tools"><select id="fActor"><option value="">Everyone</option>${r.actors.map((a) => `<option ${a === f.actor ? 'selected' : ''}>${esc(a)}</option>`).join('')}</select>
+      <select id="fKind">${[['', 'All actions'], ['edit', 'Changed'], ['delete', 'Deleted'], ['add', 'Added'], ['admin', 'Admin']].map(([v, l]) => `<option value="${v}" ${v === f.kind ? 'selected' : ''}>${l}</option>`).join('')}</select>
+      <label class="row small mute" style="flex:0 0 auto"><input type="checkbox" id="fAmt" style="width:auto" ${f.amountChanged ? 'checked' : ''}> amount changed</label></div>
+    ${r.items.length ? r.items.map((e) => `<div class="ev"><div class="top"><span class="chip ${TAGC[e.action]}">${TAGT[e.action]}</span><b>${esc(e.actor)}</b><span class="dim small">${when(e.at)}</span><span style="flex:1"></span>${mailLine(e)}</div>${e.action === 'admin' ? `<div class="small mute">${esc(e.summary)}</div>` : `<div class="diff">${diff(e)}</div>`}</div>`).join('') : '<div class="empty">Nothing matches.</div>'}
+    <div class="small mute" style="padding-top:12px">Showing ${r.items.length} of ${r.total}</div></div>`;
+};
+V.activity.after = () => {
+  for (const [id, k] of [['fActor', 'actor'], ['fKind', 'kind']]) $(id).onchange = (e) => { st.act[k] = e.target.value; render(); };
+  $('fAmt').onchange = (e) => { st.act.amountChanged = e.target.checked; render(); };
+  if ($('resend')) $('resend').onclick = async () => { const r = await post({ action: 'resend' }); toast(r.failed ? 'The mail server did not accept them.' : `${r.sent || 0} email(s) sent`, !!r.failed); render(); };
+};
+
+let entCache = null;
+V.entries = async () => {
+  const f = st.ent;
+  const r = await post({ action: 'entries', ...f, limit: 60, offset: 0 });
+  if (!r.ok) return `<div class="notice">${esc(r.error)}</div>`;
+  entCache = r;
+  const cols = '86px 1fr 130px 110px 190px';
+  return head('Entries', 'Everything in the books. Changes here are logged like any other.', '<button class="primary" id="addEntry">+ Add entry</button>') + `
+  <div class="card fade"><div class="tools"><input class="q" id="eq" placeholder="Search name, note, amount, date" value="${esc(f.q)}">
+    <select id="et"><option value="">All kinds</option>${Object.entries(KIND).map(([k, v]) => `<option value="${k}" ${f.type === k ? 'selected' : ''}>${v}</option>`).join('')}</select>
+    <select id="es">${[['live', 'Live'], ['void', 'Deleted'], ['all', 'Everything']].map(([k, v]) => `<option value="${k}" ${f.status === k ? 'selected' : ''}>${v}</option>`).join('')}</select>
+    <select id="eb"><option value="">Anyone</option>${['RWIGEMA', 'IBRAH'].map((u) => `<option ${f.by === u ? 'selected' : ''}>${u}</option>`).join('')}</select>
+    <input type="date" id="ef" value="${f.from}" title="From"><input type="date" id="eto" value="${f.to}" title="To"></div>
+  <div class="tbl" style="--cols:${cols}"><div class="tr th"><span>Kind</span><span>Who / note</span><span>Date</span><span class="r">Amount</span><span class="r">Actions</span></div>
+  ${r.items.length ? r.items.map((e) => `<div class="tr ${e.voided ? 'void' : ''}" data-id="${esc(e.id)}">
+     <span><span class="chip ${KCLS[e.type]}">${KIND[e.type]}</span></span>
+     <span class="${e.voided ? 'gone' : ''}"><b>${esc(e.type === 'income' ? 'Day income' : e.who)}</b>${e.note ? `<div class="small mute">${esc(e.note)}</div>` : ''}<div class="small dim">by ${esc(e.by)} · ${when(e.at)}${e.replaces ? ' · edited' : ''}${e.superseded ? ' · older figure' : ''}${e.voided ? ` · deleted by ${esc(e.voidedBy || '?')}` : ''}</div></span>
+     <span class="small">${day(e.date)}</span><span class="r num ${e.voided ? 'gone' : ''}"><b>${n0(e.amount)}</b></span>
+     <span class="acts">${e.voided ? '<button data-a="restore">Restore</button>' : '<button data-a="edit">Edit</button><button data-a="del" class="danger">Delete</button>'}</span></div>`).join('') : '<div class="empty">No entries match.</div>'}</div>
+  <div class="row sp small mute" style="padding-top:12px"><span>Showing ${r.items.length} of ${r.total}</span><span>Total of these: <b class="num">${n0(r.sum)}</b> RWF</span></div></div>`;
+};
+function entryForm(e) {
+  const r = entCache, e0 = e || { type: 'income', date: new Date().toISOString().slice(0, 10), who: '', amount: '', note: '' };
+  const d = modal(`<h2>${e ? 'Change entry' : 'Add entry'}</h2>
+    <label class="f">Kind</label><select id="mType">${Object.entries(KIND).map(([k, v]) => `<option value="${k}" ${e0.type === k ? 'selected' : ''}>${v}</option>`).join('')}</select>
+    <div id="whoBox"></div>
+    <label class="f">Date</label><input type="date" id="mDate" value="${e0.date}">
+    <label class="f">Amount (RWF)</label><input id="mAmt" inputmode="numeric" value="${e0.amount === '' ? '' : n0(e0.amount)}" placeholder="0">
+    <label class="f">Note</label><input id="mNote" maxlength="120" value="${esc(e0.note)}" placeholder="optional">
+    <div class="err" id="mErr" style="margin-top:10px"></div>
+    <div class="row" style="justify-content:flex-end;margin-top:18px"><button id="mCancel">Cancel</button><button class="primary" id="mSave">${e ? 'Save change' : 'Add entry'}</button></div>`);
+  const who = () => {
+    const t = $('mType').value;
+    $('whoBox').innerHTML = t === 'income' ? '' : `<label class="f">${t === 'expense' ? 'Category' : 'Customer'}</label><select id="mWho">${(t === 'expense' ? r.categories : r.people).map((x) => `<option ${x.toLowerCase() === (e0.who || '').toLowerCase() ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select>`;
+  };
+  who(); $('mType').onchange = who;
+  $('mAmt').oninput = (ev) => { const v = ev.target.value.replace(/\D/g, ''); ev.target.value = v ? n0(v) : ''; };
+  $('mCancel').onclick = closeModal;
+  $('mSave').onclick = async () => {
+    const entry = { id: uid(), type: $('mType').value, date: $('mDate').value, who: $('mWho') ? $('mWho').value : '', amount: parseInt($('mAmt').value.replace(/\D/g, ''), 10) || 0, note: $('mNote').value };
+    $('mSave').disabled = true;
+    const res = await post(e ? { action: 'entry_edit', id: e.id, entry } : { action: 'entry_add', entry });
+    $('mSave').disabled = false;
+    if (!res.ok) { $('mErr').textContent = res.error || 'Could not save.'; return; }
+    closeModal(); toast(e ? 'Changed. The old figure is kept in the log.' : 'Entry added.'); render();
+  };
+}
+V.entries.after = () => {
+  const sync = () => { Object.assign(st.ent, { q: $('eq').value, type: $('et').value, status: $('es').value, by: $('eb').value, from: $('ef').value, to: $('eto').value }); };
+  let timer; $('eq').oninput = () => { clearTimeout(timer); timer = setTimeout(() => { sync(); render(true); }, 350); };
+  for (const id of ['et', 'es', 'eb', 'ef', 'eto']) $(id).onchange = () => { sync(); render(); };
+  $('addEntry').onclick = () => entryForm(null);
+  document.querySelectorAll('.tr[data-id] button').forEach((b) => b.onclick = async () => {
+    const id = b.closest('.tr').dataset.id, e = entCache.items.find((x) => x.id === id), a = b.dataset.a;
+    if (a === 'edit') return entryForm(e);
+    if (a === 'del') {
+      const d = modal(`<h2>Delete this entry?</h2><p class="mute">${esc(KIND[e.type])} ${e.who ? 'for ' + esc(e.who) + ' ' : ''}of <b>${rwf(e.amount)}</b> on ${day(e.date)}. It stays in the books, marked deleted, and you can restore it.</p><div class="row" style="justify-content:flex-end;margin-top:18px"><button id="no">Keep it</button><button class="primary" id="yes">Delete</button></div>`);
+      $('no').onclick = closeModal;
+      $('yes').onclick = async () => { const r = await post({ action: 'entry_void', id }); closeModal(); if (r.ok) toast('Deleted.'); else toast(r.error, true); render(); };
+      return;
+    }
+    const r = await post({ action: 'entry_restore', id, newId: uid() });
+    toast(r.ok ? 'Restored as a new entry.' : r.error, !r.ok); render();
+  });
+};
+
+V.people = async () => {
+  const r = await post({ action: 'people' });
+  if (!r.ok) return `<div class="notice">${esc(r.error)}</div>`;
+  const cols = '1.2fr 110px 110px 110px 110px 80px', tot = r.items.reduce((a, p) => a + Math.max(0, p.owed), 0);
+  return head('Customers', `${r.items.length} registered · ${rwf(tot)} owed in total`, '<button class="primary" id="addP">+ Add customer</button>') + `
+  <div class="card fade"><div class="tbl" style="--cols:${cols}"><div class="tr th"><span>Name</span><span class="r">Lent</span><span class="r">Paid</span><span class="r">Owes</span><span class="r">Last seen</span><span class="r"></span></div>
+  ${r.items.map((p) => `<div class="tr"><span class="row"><span class="av">${esc(p.name[0])}</span><span><b>${esc(p.name)}</b><div class="small mute">${esc(p.notes) || '<span class="dim">no phone or notes</span>'}</div></span></span>
+    <span class="r num">${n0(p.lent)}</span><span class="r num pos">${n0(p.paid)}</span><span class="r num ${p.owed > 0 ? 'neg' : 'mute'}"><b>${n0(p.owed)}</b></span><span class="r small mute">${p.lastSeen ? day(p.lastSeen) : '–'}</span>
+    <span class="acts"><button data-n="${esc(p.name)}" data-notes="${esc(p.notes)}">Edit</button></span></div>`).join('') || '<div class="empty">No customers yet.</div>'}</div></div>`;
+};
+V.people.after = () => {
+  $('addP').onclick = () => {
+    modal(`<h2>Add customer</h2><label class="f">Name</label><input id="pn" maxlength="40"><label class="f">Phone or notes</label><input id="pt" maxlength="200"><div class="err" id="pe" style="margin-top:10px"></div><div class="row" style="justify-content:flex-end;margin-top:18px"><button id="c">Cancel</button><button class="primary" id="s">Add</button></div>`);
+    $('c').onclick = closeModal;
+    $('s').onclick = async () => { const r = await post({ action: 'person_add', name: $('pn').value, notes: $('pt').value }); if (!r.ok) { $('pe').textContent = r.error; return; } closeModal(); toast('Customer added.'); render(); };
+  };
+  document.querySelectorAll('button[data-n]').forEach((b) => b.onclick = () => {
+    modal(`<h2>${esc(b.dataset.n)}</h2><label class="f">Phone or notes</label><input id="pt" maxlength="200" value="${esc(b.dataset.notes)}"><div class="row" style="justify-content:flex-end;margin-top:18px"><button id="c">Cancel</button><button class="primary" id="s">Save</button></div>`);
+    $('c').onclick = closeModal;
+    $('s').onclick = async () => { await post({ action: 'person_notes', name: b.dataset.n, notes: $('pt').value }); closeModal(); toast('Saved.'); render(); };
+  });
+};
+
+V.team = async () => {
+  const r = await post({ action: 'team' });
+  if (!r.ok) return `<div class="notice">${esc(r.error)}</div>`;
+  return head('Team', 'Who can sign in, and their patterns. You never see anyone’s pattern.') + `<div class="grid g2 fade">${r.items.map((u) => `
+    <div class="card"><div class="row" style="gap:14px"><div class="av" style="width:54px;height:54px;font-size:22px;border-radius:18px">${esc(u.name[0])}</div><div style="flex:1"><h2 style="font-size:20px">${esc(u.name)}</h2><span class="chip ${u.role === 'admin' ? 's' : 'x'}">${u.role === 'admin' ? 'Owner' : 'Staff'}</span></div></div>
+      <div class="list" style="margin-top:12px">
+        <div><span class="mute" style="flex:1">Sign-in pattern</span><b class="${u.ready ? 'pos' : 'neg'}">${u.ready ? 'Set' : 'Not set'}</b></div>
+        ${u.role === 'admin' ? `<div><span class="mute" style="flex:1">Admin pattern</span><b class="${u.adminPattern ? 'pos' : 'neg'}">${u.adminPattern ? 'Set' : 'Not set'}</b></div>` : ''}
+        <div><span class="mute" style="flex:1">Entries made</span><b class="num">${u.entered}</b></div>
+        <div><span class="mute" style="flex:1">Last activity</span><span class="small">${when(u.lastSeen)}</span></div>
+        ${u.invited ? `<div><span class="mute" style="flex:1">Setup code</span><span class="chip w">open until ${new Date(u.inviteUntil).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</span></div>` : ''}
+      </div><button data-inv="${esc(u.name)}" style="width:100%;margin-top:12px">${u.ready ? 'Reset pattern (issue setup code)' : 'Issue setup code'}</button></div>`).join('')}</div>`;
+};
+V.team.after = () => document.querySelectorAll('button[data-inv]').forEach((b) => b.onclick = () => {
+  modal(`<h2>Issue a setup code for ${esc(b.dataset.inv)}?</h2><p class="mute">They enter it on the sign-in screen (“First time here?”) and choose their own symbols. Their current pattern keeps working until they do.</p><div class="row" style="justify-content:flex-end;margin-top:18px"><button id="c">Cancel</button><button class="primary" id="s">Issue code</button></div>`);
+  $('c').onclick = closeModal;
+  $('s').onclick = async () => {
+    const r = await post({ action: 'user_invite', name: b.dataset.inv });
+    if (!r.ok) { toast(r.error, true); return; }
+    $('dlg').innerHTML = `<h2>Setup code for ${esc(b.dataset.inv)}</h2><div class="code">${esc(r.code)}</div><p class="mute small">Valid for 7 days. Send it to them privately. It only works once.</p><div class="row" style="justify-content:flex-end"><button id="cp">Copy</button><button class="primary" id="d">Done</button></div>`;
+    $('cp').onclick = () => { navigator.clipboard?.writeText(r.code); toast('Copied'); };
+    $('d').onclick = () => { closeModal(); render(); };
+  };
+});
+
+V.settings = async () => {
+  const r = await post({ action: 'settings' });
+  if (!r.ok) return `<div class="notice">${esc(r.error)}</div>`;
+  window._cats = [...r.categories];
+  return head('Settings', 'The rules of your books') + `<div class="grid g2 fade">
+    <div class="card"><h3>Business</h3><label class="f" style="margin-top:0">Name shown in the app</label><input id="sName" maxlength="40" value="${esc(r.center)}">
+      <label class="f">Opening cash (RWF)</label><input id="sOpen" inputmode="numeric" value="${n0(r.opening)}">
+      <label class="f">Books start on</label><input type="date" id="sStart" value="${r.start}">
+      <label class="f">A loan is overdue after (days)</label><input id="sOver" inputmode="numeric" value="${r.overdueDays}"></div>
+    <div class="card"><h3>Expense categories</h3><div class="cats" id="cats"></div><div class="row"><input id="newCat" maxlength="30" placeholder="New category"><button id="addCat">Add</button></div>
+      <p class="small dim">Removing a category does not touch old entries. It just stops being offered.</p></div>
+    <div class="card"><h3>Security</h3><p class="mute small" style="margin-top:0">Your admin pattern is changed in the app: Settings → Admin dashboard. A wrong pattern 5 times locks that device for a minute.</p><div class="row wrap"><button id="exp">Download all data (CSV)</button></div></div>
+    <div class="card"><h3>Save</h3><p class="mute small" style="margin-top:0">Changes apply to both phones within a minute and are written to the activity log.</p><button class="primary" id="sSave" style="width:100%">Save settings</button><div class="err" id="sErr" style="margin-top:8px"></div></div></div>`;
+};
+V.settings.after = () => {
+  const paint = () => { $('cats').innerHTML = window._cats.map((c, i) => `<span>${esc(c)}<button data-i="${i}" aria-label="Remove ${esc(c)}">×</button></span>`).join(''); document.querySelectorAll('#cats button').forEach((b) => b.onclick = () => { window._cats.splice(+b.dataset.i, 1); paint(); }); };
+  paint();
+  const add = () => { const v = $('newCat').value.trim(); if (v && !window._cats.some((c) => c.toLowerCase() === v.toLowerCase())) window._cats.push(v); $('newCat').value = ''; paint(); };
+  $('addCat').onclick = add; $('newCat').onkeydown = (e) => { if (e.key === 'Enter') add(); };
+  $('sOpen').oninput = (e) => { const v = e.target.value.replace(/\D/g, ''); e.target.value = v ? n0(v) : ''; };
+  $('exp').onclick = async () => { const r = await post({ action: 'export' }); if (r.ok) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([r.csv], { type: 'text/csv' })); a.download = 'ib-hub-data.csv'; a.click(); } };
+  $('sSave').onclick = async () => {
+    $('sSave').disabled = true;
+    const r = await post({ action: 'settings_save', center: $('sName').value, opening: parseInt($('sOpen').value.replace(/\D/g, ''), 10) || 0, start: $('sStart').value, overdueDays: parseInt($('sOver').value, 10) || 0, categories: window._cats });
+    $('sSave').disabled = false;
+    if (!r.ok) { $('sErr').textContent = r.error; return; }
+    $('sErr').textContent = ''; toast('Settings saved.');
+  };
+};
+
+// ---- forecast: where the predictions run, how they are doing and how they improve
+let fcTab = 'back', fcData = null;
+const pct = (v) => (v == null ? '–' : Math.round(v * 100) + '%');
+function compareChart(rows) {
+  if (!rows.length) return '<div class="empty">Nothing to show yet.</div>';
+  const W = 760, H = 230, L = 40, B = 24, T = 10, n = rows.length, bw = (W - L) / n;
+  const max = Math.max(1, ...rows.flatMap((r) => [r.predicted, r.actual])) * 1.1, y = (v) => T + (H - T - B) * (1 - v / max);
+  let o = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Predicted against real income">`;
+  for (let i = 0; i <= 4; i++) { const v = (max / 4) * i; o += `<line x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="rgba(255,255,255,.06)"/><text x="${L - 8}" y="${y(v) + 3}" text-anchor="end">${short(v)}</text>`; }
+  rows.forEach((r, i) => {
+    const x = L + i * bw;
+    o += `<rect x="${x + bw * .15}" y="${y(r.actual)}" width="${bw * .7}" height="${Math.max(0, H - B - y(r.actual))}" rx="2" fill="#7b93ff" opacity=".7"><title>${day(r.date)}: real ${n0(r.actual)}, predicted ${n0(r.predicted)}</title></rect>`;
+    if (i % Math.ceil(n / 8) === 0) o += `<text x="${x + bw / 2}" y="${H - 6}" text-anchor="middle">${r.date.slice(5)}</text>`;
+  });
+  const pts = rows.map((r, i) => `${L + i * bw + bw / 2},${y(r.predicted)}`).join(' ');
+  o += `<polyline points="${pts}" fill="none" stroke="#ffb84d" stroke-width="2.6" stroke-linejoin="round"/>`;
+  rows.forEach((r, i) => { o += `<circle cx="${L + i * bw + bw / 2}" cy="${y(r.predicted)}" r="3" fill="#ffb84d"/>`; });
+  return o + '</svg>';
+}
+function trendChart(runs, mark) {
+  const pts = runs.map((r) => ({ d: r.ranOn, b: r.backtest, l: r.live })).filter((r) => r.b != null || r.l != null);
+  if (pts.length < 2) return '<div class="empty">The accuracy trend appears after a few nightly training runs.</div>';
+  const W = 760, H = 200, L = 40, B = 24, T = 10, step = (W - L - 10) / (pts.length - 1), y = (v) => T + (H - T - B) * (1 - v), x = (i) => L + i * step;
+  let o = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Accuracy after each training run">`;
+  for (const v of [0, .25, .5, .75, 1]) o += `<line x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="rgba(255,255,255,.06)"/><text x="${L - 8}" y="${y(v) + 3}" text-anchor="end">${Math.round(v * 100)}%</text>`;
+  o += `<line x1="${L}" x2="${W}" y1="${y(mark)}" y2="${y(mark)}" stroke="#3ddc97" stroke-dasharray="5 5" opacity=".7"/><text x="${W}" y="${y(mark) - 5}" text-anchor="end" style="fill:#3ddc97">goal ${Math.round(mark * 100)}%</text>`;
+  for (const [k, c] of [['b', '#7b93ff'], ['l', '#3ddc97']]) {
+    const seg = pts.map((r, i) => (r[k] == null ? null : [x(i), y(r[k]), r])).filter(Boolean);
+    if (seg.length > 1) o += `<polyline points="${seg.map((p) => p[0] + ',' + p[1]).join(' ')}" fill="none" stroke="${c}" stroke-width="2.6" stroke-linejoin="round"/>`;
+    seg.forEach((p) => { o += `<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="#0e1430" stroke="${c}" stroke-width="2"><title>${p[2].d}: ${pct(p[2][k])}</title></circle>`; });
+  }
+  pts.forEach((r, i) => { if (i % Math.ceil(pts.length / 7) === 0) o += `<text x="${x(i)}" y="${H - 6}" text-anchor="middle">${r.d.slice(5)}</text>`; });
+  return o + '</svg>';
+}
+V.forecast = async () => {
+  const d = await post({ action: 'overview' });
+  if (!d.ok) return `<div class="notice">${esc(d.error)}</div>`;
+  fcData = d;
+  const order = ['collecting', 'learning', 'daily_checking', 'daily_ready'], at = order.indexOf(d.stage);
+  const names = ['Collecting data', 'First predictions', 'Checking accuracy', 'Monthly unlocked'];
+  const need = d.data.needToCheck, acc = d.accuracy.value, m = d.month;
+  const rows = fcTab === 'back' ? d.backtest : d.live;
+  const days = d.data.incomeDays, mark = d.data.trustAccuracy;
+  return head('Forecast', 'The model learns from your daily income and checks itself against what really happened', '<button id="exp">Export data (CSV)</button><button class="primary" id="train">Train now</button>') + `
+  <div class="card fade"><div class="row wrap" style="gap:0">${names.map((n, i) => `<div style="flex:1 1 150px;display:flex;align-items:center;gap:10px;padding:6px 0"><span class="av" style="${i <= at ? 'background:var(--grad);color:#0b1020' : 'background:var(--card2);color:var(--dim)'}">${i < at ? '✓' : i + 1}</span><span class="${i === at ? '' : 'mute'}" style="font-weight:${i === at ? 800 : 600}">${n}</span></div>`).join('')}</div>
+    <p style="margin:12px 0 0;font-size:16px;font-weight:600">${esc(d.message)}</p></div>
+  <div class="grid g2 fade" style="margin-top:16px">
+    <div class="card"><h3>Data collected</h3><div class="v num" style="font-size:30px;font-weight:800">${days} <small class="mute" style="font-size:15px">/ ${need} days</small></div><div class="bar" style="margin:10px 0 6px"><i style="width:${Math.min(100, (days / need) * 100)}%"></i></div>
+      <div class="small mute">${days < d.data.needToStart ? `${d.data.needToStart - days} more days until the first prediction. ` : `Predictions start at ${d.data.needToStart} days; ${need} lets it check itself. `}${d.data.entries} entries${d.data.firstDay ? `, ${d.data.firstDay} to ${d.data.lastDay}` : ''}.</div></div>
+    <div class="card"><h3>Accuracy ${d.accuracy.basis === 'live' ? '(real predictions)' : '(replayed on past days)'}</h3><div class="v num ${acc == null ? '' : acc >= mark ? 'pos' : 'neg'}" style="font-size:30px;font-weight:800">${pct(acc)}</div>
+      <div class="bar" style="margin:10px 0 6px;position:relative;overflow:visible"><i style="width:${acc == null ? 0 : acc * 100}%"></i><b style="position:absolute;left:${mark * 100}%;top:-4px;width:2px;height:16px;background:var(--t)"></b></div>
+      <div class="small mute">Goal ${pct(mark)} over the last ${d.data.scoreDays} days switches monthly predictions on. Real predictions scored so far: ${d.accuracy.liveDays}.</div></div>
+    <div class="card span2"><div class="row sp wrap"><h3 style="margin:0">Predicted against real</h3><div class="tabs"><button id="tB" class="${fcTab === 'back' ? 'on' : ''}">Replay</button><button id="tL" class="${fcTab === 'live' ? 'on' : ''}">Live</button></div></div>
+      <div style="margin-top:10px">${compareChart(rows)}</div><div class="small mute"><i style="color:#7b93ff">■</i> real income &nbsp;<i style="color:#ffb84d">●</i> the model's prediction. ${fcTab === 'back' ? 'Replay: each past day is predicted using only the days before it, so you see right away how good it would have been.' : 'Live: the prediction saved the evening before, against what the day really made. It fills in one day at a time.'}</div></div>
+    <div class="card span2"><h3>Is it improving? Accuracy after each training run</h3>${trendChart([...d.runs].reverse(), mark)}<div class="small mute"><i style="color:#7b93ff">●</i> replayed on past days &nbsp;<i style="color:#3ddc97">●</i> real predictions. It retrains every night on everything entered so far.</div></div>
+    <div class="card span2"><h3>Next 7 days</h3>${d.upcoming.length ? `<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px">${d.upcoming.map((u) => `<div style="background:var(--card2);border-radius:16px;padding:12px"><div class="small mute">${day(u.date)}</div><div class="num" style="font-size:20px;font-weight:800;margin:2px 0">${n0(u.predicted)}</div><div class="small dim">${short(u.low)} – ${short(u.high)}</div></div>`).join('')}</div>` : '<div class="empty">Predictions start once there is enough data.</div>'}</div>
+    <div class="card"><h3>This month</h3>${m.locked ? `<div class="mute">🔒 ${esc(m.reason)}</div>` : `<div class="small mute">Expected income for ${esc(m.month)}</div><div class="num" style="font-size:30px;font-weight:800">${n0(m.expected)} <small class="mute" style="font-size:14px">RWF</small></div><div class="small mute">Likely between ${n0(m.low)} and ${n0(m.high)}. ${n0(m.soFar)} is in already, ${m.daysLeft} days to come.</div>
+      ${[['Expected income', n0(m.expected), ''], ['Recurring costs', '− ' + n0(m.recurringTotal), 'neg'], ['Usual other expenses', '− ' + n0(m.usualOtherExpenses), 'neg'], ['Expected left over', n0(m.expectedNet), m.expectedNet >= 0 ? 'pos' : 'neg']].map(([l, v, c], i) => `<div class="row sp" style="padding:8px 0;border-top:1px solid var(--line);${i === 3 ? 'font-weight:800' : ''}"><span class="mute">${l}</span><span class="num ${c}">${v}</span></div>`).join('')}`}</div>
+    <div class="card"><h3>Recurring costs</h3><p class="small mute" style="margin-top:0">Costs that come every month, like rent. Used only for the month outlook; nothing is posted to the books.</p>
+      ${d.recurring.map((r) => `<div class="row sp" style="padding:8px 0;border-bottom:1px solid var(--line)"><span class="${r.active ? '' : 'mute'}">${r.active ? '' : '<s>'}${esc(r.name)}${r.active ? '' : '</s>'} <span class="dim small">day ${r.day}</span></span><span class="row"><b class="num">${n0(r.amount)}</b>${r.active ? `<button data-stop="${r.id}" style="padding:3px 9px;font-size:12px">Stop</button>` : ''}</span></div>`).join('') || '<div class="small dim" style="padding:6px 0">None yet.</div>'}
+      <div class="row wrap" style="margin-top:12px"><input id="rn" placeholder="Name (Rent)" style="flex:2 1 120px"><input id="ra" placeholder="Amount" inputmode="numeric" style="flex:1 1 90px"><input id="rd" placeholder="Day 1-28" inputmode="numeric" style="flex:1 1 70px"></div><button id="radd" style="margin-top:10px;width:100%">Add recurring cost</button></div>
+    <div class="card"><h3>Past months: predicted vs real</h3>${d.monthHistory.length ? d.monthHistory.map((h) => `<div class="row sp small" style="padding:7px 0;border-bottom:1px solid var(--line)"><span>${esc(h.month)}</span><span class="num mute">${n0(h.predicted)} → <b style="color:var(--text)">${n0(h.actual)}</b></span><span class="chip">${h.actual ? 'off ' + pct(Math.abs(h.predicted - h.actual) / h.actual) : '–'}</span></div>`).join('') : '<div class="small dim">Month predictions are compared here once a month has finished.</div>'}</div>
+    <div class="card"><h3>Training log</h3>${d.runs.length ? d.runs.slice(0, 8).map((r) => `<div class="row sp small" style="padding:7px 0;border-bottom:1px solid var(--line)"><span>${r.ranOn}</span><span class="mute">${r.days} days</span><span class="num">${pct(r.backtest)} / ${pct(r.live)}</span></div>`).join('') + '<div class="small dim" style="padding-top:8px">replay accuracy / real accuracy</div>' : '<div class="small dim">No training run yet. It runs every night, or press Train now.</div>'}</div>
+  </div>`;
+};
+V.forecast.after = () => {
+  const again = async (body, msg) => { const r = await post(body); if (!r.ok) { toast(r.error || 'Something went wrong.', true); return false; } if (msg) toast(msg); render(); return r; };
+  $('tB').onclick = () => { fcTab = 'back'; render(); }; $('tL').onclick = () => { fcTab = 'live'; render(); };
+  $('train').onclick = async () => { $('train').disabled = true; $('train').textContent = 'Training…'; await again({ action: 'train' }, 'Trained on everything entered so far.'); };
+  $('exp').onclick = async () => { const r = await post({ action: 'export' }); if (r.ok) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([r.csv], { type: 'text/csv' })); a.download = 'ib-hub-data.csv'; a.click(); } };
+  $('radd').onclick = async () => { const ok = await again({ action: 'recurring_add', name: $('rn').value, amount: parseInt($('ra').value.replace(/\D/g, ''), 10) || 0, day: parseInt($('rd').value, 10) || 1 }, 'Recurring cost added.'); };
+  document.querySelectorAll('[data-stop]').forEach((b) => b.onclick = () => again({ action: 'recurring_stop', id: +b.dataset.stop }, 'Stopped.'));
+};
+
+// ---- router
+let seq = 0;
+async function render(keepFocus) {
+  const route = (location.hash.replace('#', '') || 'overview'), key = V[route] ? route : 'overview', my = ++seq;
+  $('nav').innerHTML = ROUTES.map(([k, l]) => `<a href="#${k}" class="${k === key ? 'on' : ''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[k] || ICONS.entries}</svg>${l}</a>`).join('');
+  const html = await V[key]();
+  if (my !== seq) return;
+  const focus = keepFocus && document.activeElement && document.activeElement.id, pos = focus && document.activeElement.selectionStart;
+  $('view').innerHTML = html;
+  if (V[key].after) V[key].after();
+  if (focus && $(focus)) { $(focus).focus(); try { $(focus).setSelectionRange(pos, pos); } catch {} }
+}
+async function start() {
+  $('login').hidden = true; $('app').hidden = false;
+  window.addEventListener('hashchange', () => render());
+  $('out').onclick = signOut;
+  render();
+}
 buildPad();
 if (token) start(); else $('login').hidden = false;
 </script>

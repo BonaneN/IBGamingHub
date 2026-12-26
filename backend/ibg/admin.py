@@ -6,7 +6,8 @@ import json
 import re
 
 from . import forecast as fc
-from .core import Api, Result, fail, kigali_today, ok
+from . import users as users_mod
+from .core import Api, Result, add_day, fail, is_ymd, kigali_today, ok
 
 
 def income_map(db) -> dict[str, int]:
@@ -203,16 +204,203 @@ def activity(api: Api, body: dict) -> dict:
             "mail": {"configured": bool(api.mailer), "pending": pending}}
 
 
+def _sum(rows, kind: str) -> int:
+    return sum(r["amount"] for r in rows if r["type"] == kind)
+
+
+def dashboard(api: Api) -> dict:
+    """The business at a glance: balances, this month, the last 30 days, where money went, who owes."""
+    db, s = api.db, api.settings()
+    today = kigali_today(api.now())
+    live = db.query("select type, date::text as date, who, amount from entries where not voided and type <> 'income'")
+    income = income_map(db)
+    loans, pays, exps = _sum(live, "loan"), _sum(live, "payment"), _sum(live, "expense")
+    inc_total = sum(income.values())
+    cash = s["opening"] + inc_total - loans + pays - exps
+    owed = loans - pays
+    month = today[:7]
+
+    def period(prefix: str) -> dict:
+        rows = [r for r in live if r["date"].startswith(prefix)]
+        inc = sum(v for d, v in income.items() if d.startswith(prefix))
+        ln, pa, ex = _sum(rows, "loan"), _sum(rows, "payment"), _sum(rows, "expense")
+        return {"income": inc, "loans": ln, "collected": pa, "expenses": ex, "net": inc - ln + pa - ex}
+
+    series = []
+    for i in range(29, -1, -1):
+        d = add_day(today, -i)
+        series.append({"date": d, "income": income.get(d, 0), "expenses": sum(r["amount"] for r in live if r["date"] == d and r["type"] == "expense")})
+    cats: dict[str, int] = {}
+    for r in live:
+        if r["type"] == "expense" and r["date"].startswith(month):
+            cats[r["who"]] = cats.get(r["who"], 0) + r["amount"]
+    debt: dict[str, int] = {}
+    for r in live:
+        if r["type"] in ("loan", "payment"):
+            debt[r["who"]] = debt.get(r["who"], 0) + (r["amount"] if r["type"] == "loan" else -r["amount"])
+    owing = sorted(((n, v) for n, v in debt.items() if v > 0), key=lambda x: -x[1])
+    last = db.query("select max(at) as at from activity")[0]["at"]
+    return {
+        "today": today, "center": s["center"],
+        "balance": {"total": cash + owed, "cash": cash, "owed": owed, "opening": s["opening"]},
+        "day": period(today), "month": period(month), "series": series,
+        "categories": sorted(({"name": k, "amount": v} for k, v in cats.items()), key=lambda x: -x["amount"]),
+        "owing": [{"name": n, "owed": v} for n, v in owing[:8]], "owingCount": len(owing),
+        "entries": db.query("select count(*)::int as n from entries where not voided")[0]["n"],
+        "voided": db.query("select count(*)::int as n from entries where voided")[0]["n"],
+        "lastActivity": last,
+    }
+
+
+def entries_list(api: Api, body: dict) -> dict:
+    where, args = [], []
+    status = body.get("status") if body.get("status") in ("live", "void", "all") else "live"
+    if status == "live":
+        where.append("not e.voided")
+    elif status == "void":
+        where.append("e.voided")
+    for key, col in (("type", "e.type"), ("by", "e.created_by")):
+        v = body.get(key)
+        if isinstance(v, str) and v:
+            where.append(f"{col} = %s")
+            args.append(v)
+    q = body.get("q")
+    if isinstance(q, str) and q.strip():
+        where.append("(lower(e.who) like %s or lower(e.note) like %s or e.amount::text like %s or e.date::text like %s)")
+        like = f"%{q.strip().lower()}%"
+        args += [like, like, like, like]
+    for key, op in (("from", ">="), ("to", "<=")):
+        v = body.get(key)
+        if is_ymd(v):
+            where.append(f"e.date {op} %s")
+            args.append(v)
+    clause = ("where " + " and ".join(where)) if where else ""
+    limit = body.get("limit") if isinstance(body.get("limit"), int) and not isinstance(body.get("limit"), bool) else 50
+    offset = body.get("offset") if isinstance(body.get("offset"), int) and not isinstance(body.get("offset"), bool) else 0
+    rows = api.db.query(
+        f"""select e.id, e.type, e.date::text as date, e.who, e.amount, e.note, e.created_by, e.created_at, e.voided, e.voided_by,
+                   e.voided_at, e.replaces,
+                   (e.type = 'income' and not e.voided and exists (select 1 from entries n where n.type = 'income' and not n.voided
+                      and n.date = e.date and (n.created_at, n.seq) > (e.created_at, e.seq))) as superseded
+              from entries e {clause} order by e.date desc, e.created_at desc, e.seq desc limit %s offset %s""",
+        (*args, max(1, min(limit, 200)), max(0, offset)))
+    total = api.db.query(f"select count(*)::int as n from entries e {clause}", tuple(args))[0]["n"]
+    sums = api.db.query(f"select coalesce(sum(e.amount), 0)::bigint as n from entries e {clause}", tuple(args))[0]["n"]
+    return {"items": [{
+        "id": r["id"], "type": r["type"], "date": r["date"], "who": r["who"], "amount": r["amount"], "note": r["note"],
+        "by": r["created_by"], "at": r["created_at"], "voided": r["voided"], "voidedBy": r["voided_by"], "voidedAt": r["voided_at"],
+        "replaces": r["replaces"], "superseded": r["superseded"]} for r in rows],
+        "total": total, "sum": int(sums), "people": [r["name"] for r in api.db.query("select name from people order by lower(name)")],
+        "categories": api.settings()["categories"]}
+
+
+def people_list(api: Api) -> dict:
+    rows = api.db.query(
+        """select p.name, p.notes, p.created_by, p.created_at,
+                  coalesce(sum(e.amount) filter (where e.type = 'loan' and not e.voided), 0)::bigint as lent,
+                  coalesce(sum(e.amount) filter (where e.type = 'payment' and not e.voided), 0)::bigint as paid,
+                  min(e.date) filter (where e.type = 'loan' and not e.voided)::text as first_loan,
+                  max(e.date) filter (where not e.voided)::text as last_seen
+             from people p left join entries e on lower(e.who) = lower(p.name) and e.type in ('loan', 'payment')
+            group by p.name, p.notes, p.created_by, p.created_at order by lower(p.name)""")
+    return {"items": [{"name": r["name"], "notes": r["notes"], "lent": int(r["lent"]), "paid": int(r["paid"]), "owed": int(r["lent"] - r["paid"]),
+                       "lastSeen": r["last_seen"], "addedBy": r["created_by"]} for r in rows]}
+
+
+def team_list(api: Api) -> dict:
+    now = api.now()
+    rows = api.db.query(
+        """select u.name, u.role, u.avatar is not null as has_avatar, u.pin_hash is not null as ready, u.admin_hash is not null as admin_pattern,
+                  coalesce(u.invite_until, 0) > %s as invited, u.invite_until,
+                  (select count(*)::int from entries where created_by = u.name) as entered,
+                  (select max(at) from activity where actor = u.name) as last_seen
+             from users u order by (u.role = 'admin') desc, u.name""", (now,))
+    return {"items": [{"name": r["name"], "role": r["role"], "ready": r["ready"], "adminPattern": r["admin_pattern"],
+                       "invited": r["invited"], "inviteUntil": r["invite_until"] if r["invited"] else None, "entered": r["entered"],
+                       "lastSeen": r["last_seen"]} for r in rows]}
+
+
+def settings_view(api: Api) -> dict:
+    s = api.settings()
+    return {"center": s["center"], "opening": s["opening"], "start": s["start"], "overdueDays": s["overdueDays"], "categories": s["categories"]}
+
+
+def settings_save(api: Api, user: dict, body: dict) -> Result:
+    old = settings_view(api)
+    center = re.sub(r"\s+", " ", str(body.get("center", old["center"]))).strip()
+    if not 1 <= len(center) <= 40:
+        return fail(400, "rule", "The business name is 1 to 40 characters.")
+    opening, od = body.get("opening", old["opening"]), body.get("overdueDays", old["overdueDays"])
+    if isinstance(opening, bool) or not isinstance(opening, int) or not 0 <= opening <= 1_000_000_000:
+        return fail(400, "rule", "Opening cash is a number from 0 up.")
+    if isinstance(od, bool) or not isinstance(od, int) or not 1 <= od <= 365:
+        return fail(400, "rule", "Overdue days is between 1 and 365.")
+    start = body.get("start", old["start"])
+    if not is_ymd(start):
+        return fail(400, "rule", "The start date is not valid.")
+    cats, seen = [], set()
+    raw = body.get("categories", old["categories"])
+    if not isinstance(raw, list):
+        return fail(400, "rule", "Categories must be a list.")
+    for c in raw:
+        c = re.sub(r"\s+", " ", str(c)).strip()
+        if c and c.lower() not in seen:
+            seen.add(c.lower())
+            cats.append(c)
+    if not 1 <= len(cats) <= 30 or any(len(c) > 30 for c in cats):
+        return fail(400, "rule", "Keep 1 to 30 categories, each up to 30 characters.")
+    new = {"center": center, "opening": opening, "start": start, "overdueDays": od, "categories": cats}
+    for k, v in (("center", center), ("opening", str(opening)), ("start", start), ("overdueDays", str(od)), ("categories", "\n".join(cats))):
+        api.db.query("insert into settings (k, v) values (%s, %s) on conflict (k) do update set v = excluded.v", (k, v))
+    changed = [k for k in new if new[k] != old[k]]
+    if changed:
+        api.log_admin(user, "changed settings: " + ", ".join(changed))
+    return ok(settings=new)
+
+
 def handle(api: Api, body) -> Result:
     try:
         if not isinstance(body, dict):
             return fail(400, "rule", "Bad request.")
-        user = api.auth(body)
+        user = api.auth_admin(body)
         if not user:
-            return fail(401, "auth", "Please enter your code again.")
-        if user["role"] != "admin":
-            return fail(403, "rule", "This page is for the owner only.")
+            return fail(401, "auth", "Please open the admin dashboard with your admin pattern.")
         action = body.get("action")
+        if action in ("entry_add", "entry_edit", "entry_void"):  # the owner works on the books like everyone, logged the same way
+            r = api.add(body.get("entry"), user) if action == "entry_add" else api.edit(body, user) if action == "entry_edit" else api.void(body, user)
+            return r
+        if action == "entry_restore":  # a deleted entry comes back as a fresh copy, the old one stays voided
+            old = api.db.query("select type, date::text as date, who, amount, note from entries where id = %s and voided", (body.get("id"),))
+            if not old:
+                return fail(404, "rule", "That deleted entry was not found.")
+            return api.add({**old[0], "id": body.get("newId")}, user)
+        if action == "dashboard":
+            return ok(**dashboard(api))
+        if action == "entries":
+            return ok(**entries_list(api, body))
+        if action == "people":
+            return ok(**people_list(api))
+        if action == "person_add":
+            r = api.person_add(body, user)
+            if r[1]["ok"]:
+                api.log_admin(user, f"added customer {api._clean(body.get('name'))}")
+            return r if not r[1]["ok"] else ok(**people_list(api))
+        if action == "person_notes":
+            api.person_notes(body)
+            return ok(**people_list(api))
+        if action == "team":
+            return ok(**team_list(api))
+        if action == "user_invite":
+            name = body.get("name")
+            if not isinstance(name, str) or not api.db.query("select 1 from users where name = %s", (name,)):
+                return fail(404, "rule", "That person was not found.")
+            code = users_mod.invite(api.db, name, api.now())
+            api.log_admin(user, f"issued a setup code for {name}")
+            return ok(code=code, **team_list(api))
+        if action == "settings":
+            return ok(**settings_view(api))
+        if action == "settings_save":
+            return settings_save(api, user, body)
         if action == "overview":
             return ok(**overview(api))
         if action == "train":

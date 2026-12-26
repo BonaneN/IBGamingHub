@@ -11,6 +11,8 @@ STATEMENTS = [
          invite_until float8
        )""",
     "alter table users add column if not exists avatar text",
+    "alter table users add column if not exists admin_salt text",
+    "alter table users add column if not exists admin_hash text",
     """create table if not exists people (
          name text primary key,
          notes text not null default '',
@@ -49,6 +51,8 @@ STATEMENTS = [
          emailed boolean not null default false,
          email_error text
        )""",
+    "alter table activity drop constraint if exists activity_action_check",
+    "alter table activity add constraint activity_action_check check (action in ('add', 'edit', 'delete', 'admin'))",
     "create index if not exists activity_at on activity (at desc)",
     "create table if not exists settings (k text primary key, v text not null)",
     "create table if not exists throttle (k text primary key, fails integer not null default 0, until_ms float8 not null default 0)",

@@ -16,6 +16,7 @@ from . import audit
 START_DEFAULT = "2026-11-01"
 CATEGORIES_DEFAULT = ["Electricity", "Internet", "Snacks", "Rent", "Transport", "Salaries"]
 SESSION_DAYS = 180
+ADMIN_HOURS = 8
 INVITE_DAYS = 7
 # A few wrong codes from one place pause that place, many from anywhere pause everyone for longer.
 IP_MAX, IP_LOCK_S, ALL_MAX, ALL_LOCK_S = 5, 60, 20, 600
@@ -97,11 +98,13 @@ class Api:
     def _sign(self, data: str) -> bytes:
         return hmac.new(self.secret, data.encode(), hashlib.sha256).digest()
 
-    def make_token(self, user: str) -> str:
-        payload = _b64(json.dumps({"u": user, "exp": self.now() + SESSION_DAYS * 86400e3}).encode())
+    def make_token(self, user: str, admin: bool = False) -> str:
+        """A normal sign-in lasts months; an admin-dashboard token (opened with the owner's own pattern) lasts hours."""
+        life = ADMIN_HOURS * 3600e3 if admin else SESSION_DAYS * 86400e3
+        payload = _b64(json.dumps({"u": user, "exp": self.now() + life, **({"a": 1} if admin else {})}).encode())
         return f"{payload}.{_b64(self._sign(payload))}"
 
-    def read_token(self, token) -> str | None:
+    def read_token(self, token, admin: bool = False) -> str | None:
         if not isinstance(token, str) or token.count(".") != 1:
             return None
         payload, mac = token.split(".")
@@ -111,6 +114,8 @@ class Api:
             p = json.loads(_unb64(payload))
         except Exception:
             return None
+        if bool(p.get("a")) != admin:
+            return None  # the two kinds of token never stand in for each other
         return p["u"] if isinstance(p.get("u"), str) and p.get("exp", 0) > self.now() else None
 
     def user_row(self, name: str | None) -> dict | None:
@@ -416,6 +421,63 @@ class Api:
     def auth(self, body: dict) -> dict | None:
         return self.user_row(self.read_token(body.get("token")))
 
+    def auth_admin(self, body: dict) -> dict | None:
+        u = self.user_row(self.read_token(body.get("token"), admin=True))
+        return u if u and u["role"] == "admin" else None
+
+    # ---- the owner's second pattern, which opens the admin dashboard
+    def _admin_owner(self, pin: str, only: str | None = None) -> str | None:
+        for u in self.db.query("select name, admin_salt, admin_hash from users where role = 'admin' and admin_hash is not null"):
+            if only is not None and u["name"] != only:
+                continue
+            if hmac.compare_digest(hash_secret(pin, u["admin_salt"]), u["admin_hash"]):
+                return u["name"]
+        return None
+
+    def admin_status(self, user: dict) -> Result:
+        has = bool(self.db.query("select 1 from users where name = %s and admin_hash is not null", (user["name"],)))
+        return ok(hasPattern=has)
+
+    def admin_set_pin(self, body: dict, user: dict) -> Result:
+        pin, cur = body.get("pin"), body.get("current")
+        if not isinstance(pin, str) or not re.fullmatch(r"[1-4]{4,8}", pin):
+            return fail(400, "pin", "Choose the pattern with the four symbols.")
+        if self.db.query("select 1 from users where name = %s and admin_hash is not null", (user["name"],)):
+            left = self._lock_left(["adm:" + user["name"], "all"])
+            if left > 0:
+                return fail(429, "locked", f"Too many wrong tries. Wait {left} seconds.")
+            if not isinstance(cur, str) or self._admin_owner(cur, only=user["name"]) is None:
+                self._wrong("adm:" + user["name"])
+                return fail(401, "pin", "The current admin pattern is not right.")
+        if self._pin_owner(pin, only=user["name"]):
+            return fail(400, "rule", "Pick a different pattern from your sign-in one.")
+        salt = secrets.token_hex(16)
+        self.db.query("update users set admin_salt = %s, admin_hash = %s where name = %s", (salt, hash_secret(pin, salt), user["name"]))
+        self.log_admin(user, "set a new admin pattern")
+        return ok(hasPattern=True, adminToken=self.make_token(user["name"], admin=True))
+
+    def admin_login(self, body: dict, ip: str, user: dict | None) -> Result:
+        ip_key = f"adm:{ip or 'unknown'}"
+        left = self._lock_left([ip_key, "all"])
+        if left > 0:
+            return fail(429, "locked", f"Too many wrong tries. Wait {left} seconds.")
+        pin = body.get("pin")
+        if not isinstance(pin, str) or not re.fullmatch(r"[1-4]{4,8}", pin):
+            return fail(400, "pin", "Enter the admin pattern with the four symbols.")
+        if not self.db.query("select 1 from users where role = 'admin' and admin_hash is not null"):
+            return fail(400, "setup", "The admin pattern is not set yet. Set it in the app: Settings, Admin dashboard.")
+        who = self._admin_owner(pin, only=user["name"] if user else None)
+        if not who:
+            self._wrong(ip_key)
+            return fail(401, "pin", "Wrong admin pattern. Try again.")
+        self.db.query("update throttle set fails = 0 where k = %s", (ip_key,))
+        return ok(user=who, adminToken=self.make_token(who, admin=True))
+
+    def log_admin(self, user: dict, summary: str) -> None:
+        self.db.query(
+            "insert into activity (at, actor, action, entry_id, summary) values (%s, %s, 'admin', '', %s)",
+            (self.now(), user["name"], f"{user['name']} {summary}"))
+
     def handle(self, body, ip: str = "") -> Result:
         try:
             if not isinstance(body, dict):
@@ -429,9 +491,15 @@ class Api:
                 return self.login(body, ip)
             if action == "setup":
                 return self.setup(body, ip)
+            if action == "admin_login":  # the dashboard page has no sign-in token, only the owner's admin pattern
+                return self.admin_login(body, ip, self.auth(body))
             user = self.auth(body)
             if not user:
                 return fail(401, "auth", "Please enter your code again.")
+            if action in ("admin_status", "admin_set_pin"):
+                if user["role"] != "admin":
+                    return fail(403, "rule", "This is for the owner only.")
+                return self.admin_status(user) if action == "admin_status" else self.admin_set_pin(body, user)
             if action == "set_avatar":
                 return self.set_avatar(body, user)
             if action == "pull":

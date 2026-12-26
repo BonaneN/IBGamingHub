@@ -12,6 +12,7 @@ import '../../core/widgets/shapes.dart';
 import '../../providers.dart';
 import '../profile/avatar_sheet.dart';
 import '../shell/sync_chip.dart';
+import 'admin_sheet.dart';
 
 class ThemeModeNotifier extends Notifier<ThemeMode> {
   @override
@@ -78,6 +79,15 @@ class SettingsScreen extends ConsumerWidget {
           ]),
         ),
       ]),
+      if (ref.watch(authControllerProvider).isOwner)
+        _Group('Owner', [
+          ListRow(
+            leading: _Tile(Icons.dashboard_customize_rounded, b.accent),
+            title: 'Admin dashboard', subtitle: 'Needs your own admin pattern', divider: false,
+            trailing: Icon(Icons.open_in_new_rounded, color: b.muted),
+            onTap: () => showAdminSheet(context),
+          ),
+        ]),
       _Group('Security', [
         ListRow(
           leading: _Tile(Icons.lock_rounded, b.o),

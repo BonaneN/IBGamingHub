@@ -22,6 +22,7 @@ class FakeServer implements RemoteApi {
   int wrongPins = 0;
   final avatars = <String, String?>{};
   String? valid; // the one token that works
+  String? adminPin; // the owner's separate pattern for the admin dashboard
 
   Map<String, Object?> _snapshot(String user) {
     final live = entries.where((e) => !voided.contains(e['id'])).toList().reversed.toList();
@@ -78,6 +79,18 @@ class FakeServer implements RemoteApi {
     }
     if (body['token'] != valid || valid == null) return const ApiResponse(ok: false, error: 'Please enter your code again.', code: 'auth');
     final user = valid!.substring(6);
+    if (action == 'admin_status') return ApiResponse(ok: true, data: {'ok': true, 'hasPattern': adminPin != null});
+    if (action == 'admin_set_pin') {
+      if (roles[user] != 'admin') return const ApiResponse(ok: false, error: 'This is for the owner only.', code: 'rule');
+      if (adminPin != null && body['current'] != adminPin) return const ApiResponse(ok: false, error: 'The current admin pattern is not right.', code: 'pin');
+      if (users.containsKey(body['pin'])) return const ApiResponse(ok: false, error: 'Pick a different pattern from your sign-in one.', code: 'rule');
+      adminPin = body['pin']! as String;
+      return const ApiResponse(ok: true, data: {'ok': true, 'hasPattern': true, 'adminToken': 'admin-token'});
+    }
+    if (action == 'admin_login') {
+      if (body['pin'] != adminPin) return const ApiResponse(ok: false, error: 'Wrong admin pattern. Try again.', code: 'pin');
+      return const ApiResponse(ok: true, data: {'ok': true, 'adminToken': 'admin-token'});
+    }
     switch (action) {
       case 'pull':
         break;

@@ -49,7 +49,7 @@
 
 <div id="login" hidden>
   <h1>Predictions</h1>
-  <div class="mute">Owner only. Tap your four symbols.</div>
+  <div class="mute">Owner only. Tap your four <b>admin</b> symbols.</div>
   <div class="slots" id="slots"><i></i><i></i><i></i><i></i></div>
   <div class="err" id="loginErr"></div>
   <div class="pad" id="pad"></div>
@@ -62,7 +62,7 @@
     <span class="mute small" id="who"></span>
     <button id="train">Train now</button>
     <button id="export">Export data (CSV)</button>
-    <a href="/admin/" style="font:inherit;color:var(--text);background:#1d2750;border:1px solid var(--line);padding:8px 14px;border-radius:10px;text-decoration:none">Activity log</a>
+    <a href="/admin/" style="font:inherit;color:var(--text);background:#1d2750;border:1px solid var(--line);padding:8px 14px;border-radius:10px;text-decoration:none">Admin dashboard</a>
     <button id="out">Sign out</button>
   </div>
   <div class="err" id="err"></div>
@@ -126,6 +126,8 @@ const SHAPES = {
   s: ['#d98cf0', '<rect x="9" y="9" width="30" height="30" rx="4" fill="none" stroke="currentColor" stroke-width="4.5"/>', 4],
 };
 let token = sessionStorage.getItem('ibg_admin_token');
+const hashTok = location.hash.match(/[#&]t=([^&]+)/);
+if (hashTok) { token = decodeURIComponent(hashTok[1]); sessionStorage.setItem('ibg_admin_token', token); history.replaceState(null, '', location.pathname); }
 let data = null, tab = 'back';
 
 async function post(body) {
@@ -149,10 +151,10 @@ function buildPad() {
       code += digit; $('loginErr').textContent = '';
       [...$('slots').children].forEach((e, i) => e.classList.toggle('on', i < code.length));
       if (code.length < 4) return;
-      const r = await fetch('/api/rpc', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'login', pin: code }) }).then((x) => x.json()).catch(() => ({ error: 'No connection.' }));
+      const r = await fetch('/api/rpc', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'admin_login', pin: code }) }).then((x) => x.json()).catch(() => ({ error: 'No connection.' }));
       code = ''; [...$('slots').children].forEach((e) => e.classList.remove('on'));
-      if (r.ok && r.role === 'admin') { token = r.token; sessionStorage.setItem('ibg_admin_token', token); start(); }
-      else { $('loginErr').textContent = r.ok ? 'This page is for the owner only.' : r.error || 'Try again.'; pad.classList.remove('shake'); void pad.offsetWidth; pad.classList.add('shake'); }
+      if (r.ok) { token = r.adminToken; sessionStorage.setItem('ibg_admin_token', token); start(); }
+      else { $('loginErr').textContent = r.error || 'Try again.'; pad.classList.remove('shake'); void pad.offsetWidth; pad.classList.add('shake'); }
     };
     pad.appendChild(b);
   }

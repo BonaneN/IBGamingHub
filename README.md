@@ -16,9 +16,11 @@ Owner's predictions page ┘        │
 | Enter income, loans, payments, expenses, add customers | yes | yes |
 | Change or delete an entry (tap it in Recent entries, or "Edit" on a customer) | yes | yes |
 | Erase anything for real | no one, ever (database refuses) | no one, ever |
-| Predictions page `/predictions/` and activity log `/admin/` | **yes** | no |
+| Admin dashboard `/admin/` and predictions `/predictions/`, opened with the owner's **own admin pattern** | **yes** | no |
 
-The app never mentions predictions or the log. They are separate pages on the website that only the owner's code opens.
+The app never mentions predictions or the log. They are separate pages on the website. The owner opens them with a second pattern (the admin pattern), different from the sign-in one: in the app go to **Settings -> Admin dashboard**, choose the pattern the first time, then tap it each time to open the dashboard in the browser. The pattern can also be tapped directly on `/admin/`. A dashboard session lasts 8 hours; a wrong pattern 5 times locks that device for a minute.
+
+**The admin dashboard** has: Overview (balances, this month, 30-day chart, spending by category, who owes, latest changes, forecast), Activity (every change with before/after and email status), Entries (search, add, edit, delete and restore anything), Customers, Team (issue a setup code to reset someone's pattern) and Settings (business name, opening cash, start date, overdue days, expense categories, CSV export). Everything the owner changes there goes into the same activity log.
 
 ## Changes, the activity log and the emails
 

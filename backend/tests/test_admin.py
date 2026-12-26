@@ -5,7 +5,7 @@ import pytest
 
 from ibg import admin, users
 from ibg import forecast as fc
-from ibg.core import Api
+from ibg.core import Api, hash_secret
 
 SECRET = "test-secret-test-secret"
 
@@ -40,6 +40,11 @@ def world(db):
 
 
 def tok(api, pin):
+    """The owner's admin token (opened with the admin pattern 2222); anyone else only has a normal one."""
+    if pin == "1234":
+        r = api.handle({"action": "login", "pin": pin}, "1.1.1.1")[1]
+        api.db.query("update users set admin_salt = 's', admin_hash = %s where name = 'RWIGEMA'", (hash_secret("2222", "s"),))
+        return api.handle({"action": "admin_login", "pin": "2222", "token": r["token"]}, "1.1.1.1")[1]["adminToken"]
     return api.handle({"action": "login", "pin": pin}, "1.1.1.1")[1]["token"]
 
 
@@ -49,7 +54,7 @@ def adm(api, pin, action, **kw):
 
 def test_only_the_owner_gets_in(world):
     api, _ = world
-    assert adm(api, "4321", "overview")[0] == 403
+    assert adm(api, "4321", "overview")[0] == 401
     assert admin.handle(api, {"action": "overview"})[0] == 401
     assert adm(api, "1234", "overview")[0] == 200
 

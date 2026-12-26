@@ -76,7 +76,7 @@ def test_a_failed_email_never_blocks_the_change_and_is_sent_later_in_order(api, 
     call(api, "4321", "edit", id="entry-0002", entry=entry(3, amount=8000))
     assert smtp.sent == []
     smtp.down = False
-    r = admin.handle(api, {"action": "resend", "token": api.make_token("RWIGEMA")})[1]
+    r = admin.handle(api, {"action": "resend", "token": api.make_token("RWIGEMA", admin=True)})[1]
     assert r["sent"] == 2 and r["mail"]["pending"] == 0
     assert "9,000" in smtp.sent[0].get_content() and "8,000" in smtp.sent[1].get_content()
     assert smtp.sent[1]["In-Reply-To"] == smtp.sent[0]["Message-ID"]
@@ -92,7 +92,7 @@ def test_without_mail_settings_changes_are_still_logged(api, db):
     api.mailer = None
     call(api, "4321", "add", entry=entry(1, amount=10000))
     call(api, "4321", "edit", id="entry-0001", entry=entry(2, amount=9000))
-    r = admin.handle(api, {"action": "activity", "token": api.make_token("RWIGEMA")})[1]
+    r = admin.handle(api, {"action": "activity", "token": api.make_token("RWIGEMA", admin=True)})[1]
     assert r["mail"] == {"configured": False, "pending": 1} and r["total"] == 2
 
 
@@ -100,8 +100,8 @@ def test_activity_is_owner_only_and_filterable(api):
     call(api, "4321", "add", entry=entry(1, amount=10000))
     call(api, "4321", "edit", id="entry-0001", entry=entry(2, amount=9000))
     call(api, "4321", "edit", id="entry-0002", entry=entry(3, amount=9000, note="x"))
-    assert admin.handle(api, {"action": "activity", "token": api.make_token("IBRAH")})[0] == 403
-    owner = api.make_token("RWIGEMA")
+    assert admin.handle(api, {"action": "activity", "token": api.make_token("IBRAH", admin=True)})[0] == 401
+    owner = api.make_token("RWIGEMA", admin=True)
     r = admin.handle(api, {"action": "activity", "token": owner})[1]
     assert r["total"] == 3 and r["items"][0]["action"] == "edit" and r["actors"] == ["IBRAH"]
     r = admin.handle(api, {"action": "activity", "token": owner, "amountChanged": True})[1]

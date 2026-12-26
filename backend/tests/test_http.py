@@ -29,7 +29,9 @@ def test_rpc_login_and_pull(client):
 
 def test_admin_route_and_cron(client):
     t = client.post("/api/rpc", json={"action": "login", "pin": "1234"}).json()["token"]
-    o = client.post("/api/admin", json={"action": "overview", "token": t})
+    assert client.post("/api/admin", json={"action": "overview", "token": t}).status_code == 401  # a normal sign-in is not enough
+    a = client.post("/api/rpc", json={"action": "admin_set_pin", "token": t, "pin": "2222"}).json()["adminToken"]
+    o = client.post("/api/admin", json={"action": "overview", "token": a})
     assert o.status_code == 200 and o.json()["stage"] == "collecting"
     assert client.get("/api/cron/train").status_code == 401
     assert client.get("/api/cron/train", headers={"Authorization": "Bearer wrong"}).status_code == 401

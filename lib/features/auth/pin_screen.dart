@@ -139,7 +139,7 @@ class _PinScreenState extends ConsumerState<PinScreen> with TickerProviderStateM
                 AnimatedBuilder(
                   animation: _shake,
                   builder: (_, child) => Transform.translate(offset: Offset(_shakeX(_shake.value), 0), child: child),
-                  child: step == 'pick' ? const SizedBox(height: 26) : _Slots(length: code.length, bad: bad, ok: ok),
+                  child: step == 'pick' ? const SizedBox(height: 26) : CodeSlots(length: code.length, bad: bad, ok: ok),
                 ),
                 SizedBox(
                   height: 54,
@@ -178,7 +178,7 @@ class _PinScreenState extends ConsumerState<PinScreen> with TickerProviderStateM
                 else
                   Entrance(
                     delay: const Duration(milliseconds: 120), dy: 40,
-                    child: _Pad(onTap: _tap, onBack: _back, enabled: !busy),
+                    child: SymbolPad(onTap: _tap, onBack: _back, enabled: !busy),
                   ),
                 if (step == 'enter' && !busy)
                   Wrap(alignment: WrapAlignment.center, children: [
@@ -289,8 +289,8 @@ class _Logo extends StatelessWidget {
 }
 
 /// Four slots. Each fills with a glowing orb as you tap (the symbols stay secret).
-class _Slots extends StatelessWidget {
-  const _Slots({required this.length, required this.bad, required this.ok});
+class CodeSlots extends StatelessWidget {
+  const CodeSlots({super.key, required this.length, required this.bad, required this.ok});
   final int length;
   final bool bad, ok;
   @override
@@ -317,8 +317,8 @@ class _Slots extends StatelessWidget {
 }
 
 /// The controller: △ above, □ left, ○ right, ✕ below, with delete in the middle.
-class _Pad extends StatelessWidget {
-  const _Pad({required this.onTap, required this.onBack, required this.enabled});
+class SymbolPad extends StatelessWidget {
+  const SymbolPad({super.key, required this.onTap, required this.onBack, required this.enabled});
   final void Function(String) onTap;
   final VoidCallback onBack;
   final bool enabled;
@@ -404,7 +404,7 @@ class _ButtonState extends State<_Button> with SingleTickerProviderStateMixin {
           widget.onTap(widget.kind);
         },
         child: SizedBox(
-          width: _Pad._size, height: _Pad._size,
+          width: SymbolPad._size, height: SymbolPad._size,
           child: AnimatedBuilder(
             animation: _ping,
             builder: (_, _) => Stack(alignment: Alignment.center, children: [
