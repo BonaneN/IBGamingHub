@@ -12,6 +12,7 @@ import '../../core/widgets/shapes.dart';
 import '../../domain/models.dart';
 import '../../domain/report.dart';
 import '../../providers.dart';
+import '../day/day_sheet.dart';
 import '../debts/person_sheet.dart';
 import '../shell/sync_chip.dart';
 
@@ -40,7 +41,7 @@ class HomeScreen extends ConsumerWidget {
         () {
           final y = addDays(w.from, i);
           final row = w.days.where((x) => x.date == y).firstOrNull;
-          return WeekDay(weekdays2[weekdayIndex(y)], row?.income, today: y == today, future: y.compareTo(today) > 0);
+          return WeekDay(weekdays2[weekdayIndex(y)], row?.income, today: y == today, future: y.compareTo(today) > 0, date: y);
         }()
     ];
 
@@ -79,18 +80,37 @@ class HomeScreen extends ConsumerWidget {
             ]),
           ]),
         ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(6, 10, 6, 0),
-          child: Text(
-            missing ? "Today: income not entered yet." : 'Today: income ${fmt(d.totals.income)} · credit ${fmt(d.totals.loans)} · net ${signed(d.totals.net)}',
-            style: TextStyle(color: b.muted, fontWeight: FontWeight.w600, fontSize: 13.5),
-          ),
+        const SizedBox(height: 10),
+        AppCard(
+          onTap: () => showDaySheet(context, today),
+          padding: const EdgeInsets.fromLTRB(18, 14, 12, 14),
+          child: Row(children: [
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text("Today's records", style: TextStyle(color: b.ink, fontWeight: FontWeight.w800, fontSize: 16)),
+                const SizedBox(height: 2),
+                Text(
+                  missing ? 'Income not entered yet' : 'Income ${fmt(d.totals.income)} · credit ${fmt(d.totals.loans)} · net ${signed(d.totals.net)}',
+                  style: TextStyle(color: b.muted, fontWeight: FontWeight.w600, fontSize: 13.5),
+                ),
+              ]),
+            ),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              decoration: BoxDecoration(color: b.accent.withValues(alpha: .12), borderRadius: BorderRadius.circular(14)),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                Icon(Icons.edit_note_rounded, size: 20, color: b.accent),
+                const SizedBox(width: 4),
+                Text('Edit', style: TextStyle(color: b.accent, fontWeight: FontWeight.w800)),
+              ]),
+            ),
+          ]),
         ),
       ]),
       AppCard(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          SectionHead('This week', trailing: Text('${fmt(w.totals.income)} RWF', style: TextStyle(color: b.muted, fontWeight: FontWeight.w700))),
-          WeekBars(days: cols),
+          SectionHead('This week · tap a day', trailing: Text('${fmt(w.totals.income)} RWF', style: TextStyle(color: b.muted, fontWeight: FontWeight.w700))),
+          WeekBars(days: cols, onDay: (y) => showDaySheet(context, y)),
         ]),
       ),
       _WhoOwes(owing: d.owing, onSeeAll: () => ref.read(tabProvider.notifier).go(3)),

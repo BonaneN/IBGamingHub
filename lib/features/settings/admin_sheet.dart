@@ -119,7 +119,13 @@ class _AdminSheetState extends ConsumerState<_AdminSheet> {
       child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(18, 0, 18, 24),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Text(title, style: TextStyle(color: b.ink, fontSize: 24, fontWeight: FontWeight.w800, letterSpacing: -.5)),
+          Container(
+            width: 56, height: 56,
+            decoration: BoxDecoration(color: b.accent.withValues(alpha: .16), borderRadius: BorderRadius.circular(20)),
+            child: Icon(step == 'enter' || step == 'current' ? Icons.lock_rounded : Icons.shield_rounded, color: b.accent, size: 28),
+          ),
+          const SizedBox(height: 14),
+          Text(title, textAlign: TextAlign.center, style: TextStyle(color: b.ink, fontSize: 24, fontWeight: FontWeight.w800, letterSpacing: -.5)),
           const SizedBox(height: 6),
           Text(sub, textAlign: TextAlign.center, style: TextStyle(color: b.muted, fontSize: 14.5, height: 1.3)),
           const SizedBox(height: 20),
@@ -130,7 +136,11 @@ class _AdminSheetState extends ConsumerState<_AdminSheet> {
             AppButton(label: 'Try again', onTap: () { setState(() => step = 'loading'); _load(); }),
           ] else if (step != 'loading') ...[
             CodeSlots(length: code.length, bad: bad, ok: false),
-            SizedBox(height: 28, child: Center(child: Text(message ?? '', textAlign: TextAlign.center, style: TextStyle(color: bad ? b.o : b.muted, fontWeight: FontWeight.w700, fontSize: 13.5)))),
+            SizedBox(height: 28, child: Center(child: busy && !bad ? Row(mainAxisSize: MainAxisSize.min, children: [
+              const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2.4)),
+              const SizedBox(width: 10),
+              Text('Opening the dashboard…', style: TextStyle(color: b.muted, fontWeight: FontWeight.w700, fontSize: 13.5)),
+            ]) : Text(message ?? '', textAlign: TextAlign.center, style: TextStyle(color: bad ? b.o : b.muted, fontWeight: FontWeight.w700, fontSize: 13.5)))),
             const SizedBox(height: 6),
             SymbolPad(onTap: _tap, onBack: _back, enabled: !busy),
             if (step == 'enter')

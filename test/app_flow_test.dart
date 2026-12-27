@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ibg_hub/app.dart';
 import 'package:ibg_hub/core/utils/dates.dart';
 import 'package:ibg_hub/features/add/entry_sheet.dart';
+import 'package:ibg_hub/features/day/day_sheet.dart';
 import 'package:ibg_hub/providers.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -71,26 +72,44 @@ void main() {
     expect(find.textContaining('Income saved: 20,000 RWF'), findsOneWidget);
     expect(server.entries.single['amount'], 20000);
 
-    // a wrong figure can be changed from the recent list; the old one stays on the server, voided
+    // a wrong figure is fixed in two taps from the recent list; the old one stays on the server, voided
     await tester.scrollUntilVisible(find.byType(EntryRow), 300, scrollable: find.byType(Scrollable).first);
     await tester.tap(find.byType(EntryRow));
     await pump(900);
-    expect(find.text('Change or delete'), findsOneWidget);
-    await tester.enterText(find.descendant(of: find.byType(EntrySheet), matching: find.byType(TextField)).first, '15000');
+    expect(find.text('Save amount'), findsOneWidget);
+    await tester.enterText(find.descendant(of: find.byType(QuickEditSheet), matching: find.byType(TextField)).first, '15000');
     await tester.pump();
-    await tester.tap(find.text('Save change'));
+    await tester.tap(find.text('Save amount'));
     await pump(900);
     expect(server.entries, hasLength(2));
     expect(server.voided, {server.entries.first['id']});
     expect(server.entries.last['amount'], 15000);
-    await tester.scrollUntilVisible(find.byType(EntryRow), 300, scrollable: find.byType(Scrollable).first);
-    await tester.tap(find.byType(EntryRow));
+
+    // the whole day in one place: open it from Home, fix an amount there, remove the record, undo
+    await tester.tap(find.bySemanticsLabel('Home'));
     await pump(900);
-    await tester.tap(find.text('Delete this entry'));
-    await tester.pump();
-    await tester.tap(find.text('Tap again to delete for good'));
+    await tester.tap(find.text("Today's records"));
+    await pump(900);
+    expect(find.byType(DaySheet), findsOneWidget);
+    expect(find.text('15,000'), findsWidgets);
+    await tester.tap(find.byTooltip('Remove'));
     await pump(900);
     expect(server.voided, hasLength(2));
+    expect(find.textContaining('Removed income 15,000'), findsOneWidget);
+    await tester.tap(find.text('Undo'));
+    await pump(900);
+    expect(server.entries.last['amount'], 15000);
+    expect(server.entries, hasLength(3));
+    await tester.tap(find.byType(EntryRowInDay).first);
+    await pump(900);
+    await tester.tap(find.text('Remove this record'));
+    await tester.pump();
+    await tester.tap(find.text('Tap again to remove it'));
+    await pump(900);
+    expect(server.voided, hasLength(3));
+    Navigator.of(tester.element(find.byType(DaySheet))).pop();
+    await pump(900);
+    expect(find.byType(DaySheet), findsNothing);
 
     await tester.tap(find.bySemanticsLabel('Home'));
     await pump(900);

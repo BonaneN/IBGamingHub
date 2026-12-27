@@ -12,6 +12,7 @@ import '../../core/widgets/shapes.dart';
 import '../../data/repositories/ledger_repository.dart';
 import '../../domain/models.dart';
 import '../../providers.dart';
+import '../day/day_sheet.dart';
 
 const _kinds = {EntryType.income: 'x', EntryType.loan: 'o', EntryType.payment: 't', EntryType.expense: 's'};
 const _names = {EntryType.income: 'Income', EntryType.loan: 'Loan', EntryType.payment: 'Payment', EntryType.expense: 'Expense'};
@@ -78,7 +79,7 @@ class _EntriesListState extends ConsumerState<_EntriesList> {
         Expanded(
           child: ListView(padding: const EdgeInsets.fromLTRB(18, 0, 18, 24), children: [
             if (rows.isEmpty) Padding(padding: const EdgeInsets.all(20), child: Text('Nothing found.', style: TextStyle(color: context.brand.muted))),
-            if (rows.isNotEmpty) RowCard(children: [for (final e in rows.take(200)) EntryRow(e, onTap: () => showEntrySheet(context, e))]),
+            if (rows.isNotEmpty) RowCard(children: [for (final e in rows.take(200)) EntryRow(e, onTap: () => quickEdit(context, e))]),
           ]),
         ),
       ]),
@@ -207,7 +208,7 @@ class _EntrySheetState extends ConsumerState<EntrySheet> {
           label(type == EntryType.income ? 'Total income for the day' : 'Amount'),
           GameField(glow: b.shape(_kinds[type]!), field: TextField(
             controller: amount, keyboardType: TextInputType.number, onChanged: (_) => setState(() {}),
-            inputFormatters: [_AmountFormatter()],
+            inputFormatters: [AmountFormatter()],
             style: num(const TextStyle(fontSize: 28, fontWeight: FontWeight.w800, letterSpacing: -.8)),
             decoration: InputDecoration(hintText: '0', suffixText: 'RWF', suffixStyle: TextStyle(color: b.muted, fontWeight: FontWeight.w700, fontSize: 16)),
           )),
@@ -227,7 +228,7 @@ class _EntrySheetState extends ConsumerState<EntrySheet> {
   }
 }
 
-class _AmountFormatter extends TextInputFormatter {
+class AmountFormatter extends TextInputFormatter {
   @override
   TextEditingValue formatEditUpdate(TextEditingValue old, TextEditingValue v) {
     final s = formatAmountInput(v.text);

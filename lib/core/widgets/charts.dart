@@ -148,8 +148,10 @@ class _BarPainter extends CustomPainter {
 
 /// Seven slim columns for the week on Home.
 class WeekBars extends StatelessWidget {
-  const WeekBars({super.key, required this.days});
+  const WeekBars({super.key, required this.days, this.onDay});
   final List<WeekDay> days;
+  /// Tapping a past or current day's column.
+  final void Function(String date)? onDay;
 
   @override
   Widget build(BuildContext context) {
@@ -160,7 +162,12 @@ class WeekBars extends StatelessWidget {
       child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
         for (final d in days)
           Expanded(
-            child: Column(mainAxisAlignment: MainAxisAlignment.end, children: [
+            child: Semantics(
+              button: onDay != null && !d.future && d.date != null, label: d.date == null ? null : 'Open ${d.date}',
+              child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: onDay == null || d.future || d.date == null ? null : () => onDay!(d.date!),
+              child: Column(mainAxisAlignment: MainAxisAlignment.end, children: [
               Text(d.future ? '' : d.value == null ? '?' : short(d.value!), style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: d.today ? b.ink : b.muted)),
               const SizedBox(height: 4),
               Expanded(
@@ -187,6 +194,7 @@ class WeekBars extends StatelessWidget {
               const SizedBox(height: 6),
               Text(d.label, style: TextStyle(fontSize: 12, fontWeight: d.today ? FontWeight.w800 : FontWeight.w600, color: d.today ? b.ink : b.muted)),
             ]),
+          )),
           ),
       ]),
     );
@@ -194,8 +202,9 @@ class WeekBars extends StatelessWidget {
 }
 
 class WeekDay {
-  const WeekDay(this.label, this.value, {this.today = false, this.future = false});
+  const WeekDay(this.label, this.value, {this.today = false, this.future = false, this.date});
   final String label;
+  final String? date;
   final int? value;
   final bool today, future;
 }

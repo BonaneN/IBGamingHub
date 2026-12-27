@@ -10,6 +10,8 @@ import '../../core/widgets/common.dart';
 import '../../core/widgets/debt_widgets.dart';
 import '../../core/widgets/shapes.dart';
 import '../../providers.dart';
+import '../add/entry_sheet.dart';
+import '../day/day_sheet.dart';
 import '../profile/avatar_sheet.dart';
 import '../shell/sync_chip.dart';
 import 'admin_sheet.dart';
@@ -49,6 +51,28 @@ class SettingsScreen extends ConsumerWidget {
     return TabPage(tab: 4, children: [
       const ScreenHeader(title: 'Settings'),
       _Profile(user: user),
+      _Group('Records', [
+        ListRow(
+          leading: _Tile(Icons.today_rounded, b.x), title: "Today's records", subtitle: 'Fix an amount or remove an entry',
+          trailing: Icon(Icons.chevron_right_rounded, color: b.muted), onTap: () => showDaySheet(context, todayYmd()),
+        ),
+        ListRow(
+          leading: _Tile(Icons.history_rounded, b.t), title: "Yesterday's records", subtitle: 'Something wrong from yesterday?',
+          trailing: Icon(Icons.chevron_right_rounded, color: b.muted), onTap: () => showDaySheet(context, addDays(todayYmd(), -1)),
+        ),
+        ListRow(
+          leading: _Tile(Icons.event_rounded, b.s), title: 'Pick another day', subtitle: 'Open any earlier day',
+          trailing: Icon(Icons.chevron_right_rounded, color: b.muted),
+          onTap: () async {
+            final d = await showDatePicker(context: context, initialDate: parseYmd(todayYmd()), firstDate: parseYmd(kWorkbookStart), lastDate: parseYmd(todayYmd()));
+            if (d != null && context.mounted) showDaySheet(context, ymd(d));
+          },
+        ),
+        ListRow(
+          leading: _Tile(Icons.manage_search_rounded, b.o), title: 'All entries', subtitle: 'Search by name, note or amount', divider: false,
+          trailing: Icon(Icons.chevron_right_rounded, color: b.muted), onTap: () => showEntriesSheet(context),
+        ),
+      ]),
       _Group('Connection', [
         ListRow(
           leading: _Tile(st.offline ? Icons.cloud_off_rounded : Icons.cloud_done_rounded, connColor),

@@ -51,13 +51,14 @@ button,select,input,textarea{font:inherit;color:inherit}
 .btn.sm{min-height:36px;padding:0 12px;font-size:13.5px}
 .btn.icon{width:44px;padding:0}.btn.icon.sm{width:36px}
 .btn:disabled{opacity:.45;cursor:default;pointer-events:none}
-.btn.block{width:100%}
+.btn.block{width:100%;white-space:normal;line-height:1.25;padding-block:10px}
 .spin{width:16px;height:16px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:spin .7s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 
 /* forms */
 label.f{display:block;font-size:12px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--mute);margin:18px 0 8px}
 label.f:first-child{margin-top:0}
+#whoBox label.f,#noteBox label.f{margin-top:18px}.delta:empty{display:none}
 .in,select.in{width:100%;min-height:46px;padding:0 14px;border-radius:var(--r1);background:rgba(3,6,16,.55);border:1px solid var(--line2);color:var(--text);outline:none;transition:border-color var(--fast),box-shadow var(--fast)}
 .in::placeholder{color:var(--dim)}
 .in:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(124,147,255,.22)}
@@ -229,6 +230,66 @@ dialog::backdrop{background:rgba(3,5,12,.66);backdrop-filter:blur(6px);animation
   .toast{bottom:calc(100px + var(--sab))}
 }
 @keyframes sheet{from{transform:translateY(100%)}}
+
+/* forecast hero + stepper */
+.fc-hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:28px;align-items:center;background:radial-gradient(520px 260px at 0 0,rgba(124,147,255,.18),transparent 70%),linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.015)),var(--s1)}
+.ringw{position:relative;width:150px;height:150px}
+.ringw svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ringw .rc{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.ringw .rc b{font-size:34px;font-weight:700;letter-spacing:-.04em;line-height:1}.ringw .rc span{font-size:12px;color:var(--dim);margin-top:6px}
+.fc-main h2{font-size:clamp(22px,2.6vw,28px);font-weight:700;letter-spacing:-.035em;text-transform:none;color:var(--text);margin:10px 0 8px}
+.fc-main p{color:var(--mute);max-width:62ch}
+.fc-next{display:inline-flex;align-items:center;gap:8px;margin-top:14px;padding:9px 14px;border-radius:12px;background:rgba(124,147,255,.1);border:1px solid rgba(124,147,255,.22);font-size:13.5px;font-weight:500;color:#c7d2ff}
+.fc-next svg{width:16px;height:16px;color:var(--accent)}
+.stepper{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:24px}
+.sp{position:relative;padding:0 10px 0 0}
+.sp .dot{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;background:var(--s2);color:var(--dim);border:1px solid var(--line2);position:relative;z-index:1}
+.sp::before{content:"";position:absolute;left:30px;right:0;top:14px;height:2px;background:var(--line2)}
+.sp:last-child::before{display:none}
+.sp.done::before{background:var(--pos)}
+.sp.done .dot{background:var(--pos);color:#04251a;border-color:transparent}
+.sp.now .dot{background:var(--accent);color:var(--on-accent);border-color:transparent;box-shadow:0 0 0 5px rgba(124,147,255,.2)}
+.sp b{display:block;margin-top:10px;font-size:13.5px;font-weight:600}.sp span.d{display:block;font-size:12.5px;color:var(--dim);margin-top:2px;line-height:1.4;padding-right:8px}
+.sp:not(.done):not(.now) b{color:var(--mute)}
+.sp .dot svg{width:15px;height:15px;stroke-width:3}
+.big{font-size:38px;font-weight:700;letter-spacing:-.045em;line-height:1.05}
+.mark{position:relative;margin:14px 0 10px;height:8px;border-radius:99px;background:rgba(148,163,184,.14)}
+.mark>i{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:linear-gradient(90deg,#6f86f5,#9db0ff);transition:width .8s var(--ease)}
+.mark>b{position:absolute;top:-5px;width:2px;height:18px;border-radius:2px;background:var(--pos)}
+.mark>b::after{content:"goal";position:absolute;top:-17px;left:50%;transform:translateX(-50%);font-size:10.5px;font-weight:600;color:var(--pos);letter-spacing:.04em}
+.recur{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) 84px auto;gap:10px}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
+/* entry form */
+.kinds{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.kinds button{display:grid;justify-items:center;gap:6px;min-height:72px;padding:10px 4px;border-radius:14px;border:1.5px solid var(--line2);background:var(--s2);cursor:pointer;font-weight:600;font-size:13px;color:var(--mute);transition:transform var(--fast) var(--ease),border-color var(--fast),background var(--fast),color var(--fast)}
+.kinds button:active{transform:scale(.95)}
+.kinds button svg{width:22px;height:22px}
+.kinds button[aria-pressed=true]{color:var(--text);border-color:var(--kc);background:color-mix(in srgb,var(--kc) 14%,var(--s2))}
+.kinds button[aria-pressed=true] svg{color:var(--kc)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border-radius:99px;border:1px solid var(--line2);background:var(--s2);color:var(--mute);font-weight:500;font-size:14px;cursor:pointer;transition:background var(--fast),border-color var(--fast),color var(--fast),transform var(--fast) var(--ease)}
+.chip:active{transform:scale(.95)}.chip:hover{border-color:rgba(148,163,184,.4);color:var(--text)}
+.chip[aria-pressed=true]{background:rgba(124,147,255,.18);border-color:var(--accent);color:var(--text);font-weight:600}
+.chip .av{width:22px;height:22px;border-radius:50%;font-size:11px}
+.amtbox{position:relative}
+.amtbox .in{font-size:30px;font-weight:700;letter-spacing:-.04em;min-height:68px;padding-right:70px}
+.amtbox span{position:absolute;right:16px;top:50%;transform:translateY(-50%);font-weight:600;color:var(--dim);font-size:14px;pointer-events:none}
+.delta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;font-size:14px}
+.formfoot{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+/* ok state on login */
+.slots.ok i{background:var(--pos);border-color:var(--pos);box-shadow:0 0 16px rgba(52,211,153,.7)}
+#login.leaving{animation:leave .45s var(--ease) forwards}@keyframes leave{to{opacity:0;transform:scale(1.04) translateY(-8px)}}
+#app.entering{animation:rise .6s var(--ease)}
+.cats2{display:flex;gap:8px;flex-wrap:wrap}
+.savebar{position:sticky;bottom:20px;z-index:20;display:flex;align-items:center;gap:16px;padding:14px 16px 14px 20px;border-radius:var(--r3);background:rgba(18,27,49,.9);backdrop-filter:blur(18px);border:1px solid var(--line2);box-shadow:var(--sh2);transition:border-color var(--med),box-shadow var(--med)}
+.savebar.dirty{border-color:rgba(124,147,255,.55);box-shadow:var(--sh2),0 0 0 4px rgba(124,147,255,.12)}
+.savebar b{display:block;font-weight:600}
+@media (max-width:1024px){.savebar{bottom:calc(84px + var(--sab))}}
+@media (max-width:560px){.savebar{flex-direction:column;align-items:stretch;gap:12px}}
+.setrow{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0;border-bottom:1px solid var(--line)}.setrow:last-child{border:0;padding-bottom:0}.setrow:first-of-type{padding-top:0}
+.setrow .t b{display:block;font-weight:600}.setrow .t span{font-size:13.5px;color:var(--dim)}
+@media (max-width:1100px){.fc-hero{grid-template-columns:1fr;justify-items:start}.stepper{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:20px}.sp::before{display:none}}
+@media (max-width:760px){.ringw{width:124px;height:124px}.stepper{grid-template-columns:1fr;row-gap:0}.sp{display:grid;grid-template-columns:30px 1fr;gap:0 12px;padding:0 0 18px}.sp b{margin-top:4px}.sp .d{grid-column:2}.sp::before{display:block;left:14px;top:30px;bottom:0;right:auto;width:2px;height:auto}.sp:last-child{padding-bottom:0}.recur{grid-template-columns:1fr 1fr}.recur .in:first-child{grid-column:1/-1}.recur .btn{grid-column:1/-1}.big{font-size:32px}.amtbox .in{font-size:26px}.kinds button{min-height:66px;font-size:12px}.formfoot .btn{flex:1}#mCancel{display:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
 .col{min-width:0}
@@ -281,6 +342,7 @@ const KIND = { income: 'Income', loan: 'Loan', payment: 'Payment', expense: 'Exp
 const KPILL = { income: 'acc', loan: 'neg', payment: 'pos', expense: 'vio' };
 const when = (ms) => ms ? new Date(ms).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Kigali' }) : '–';
 const day = (d) => new Date(d + 'T00:00:00Z').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
+const kDay = (n) => new Date(Date.now() + 2 * 36e5 + n * 864e5).toISOString().slice(0, 10);
 const uid = () => (crypto.randomUUID ? crypto.randomUUID() : 'a' + Date.now() + Math.random().toString(16).slice(2));
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const SHAPES = {
@@ -371,7 +433,12 @@ function buildPad() {
       if (code.length < 4) return;
       const r = await fetch('/api/rpc', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'admin_login', pin: code }) }).then((x) => x.json()).catch(() => ({ error: 'No connection.' }));
       code = ''; paint();
-      if (r.ok) { token = r.adminToken; sessionStorage.setItem('ibg_admin_token', token); start(); }
+      if (r.ok) {
+        token = r.adminToken; sessionStorage.setItem('ibg_admin_token', token);
+        const sl = $('slots'); sl.classList.add('ok'); [...sl.children].forEach((x) => x.classList.add('on'));
+        await new Promise((ok) => setTimeout(ok, reduced ? 0 : 380)); $('login').classList.add('leaving');
+        await new Promise((ok) => setTimeout(ok, reduced ? 0 : 320)); start(); $('app').classList.add('entering');
+      }
       else { $('loginErr').textContent = r.error || 'Try again.'; pad.classList.remove('shake'); void pad.offsetWidth; pad.classList.add('shake'); }
     };
     pad.appendChild(b);
@@ -526,30 +593,58 @@ V.entries = async () => {
   <div class="row sp small dim" style="padding-top:14px"><span>Showing ${r.items.length} of ${r.total}</span><span>Total of these: <b class="num" style="color:var(--text)">${n0(r.sum)}</b> RWF</span></div></div>`;
 };
 function entryForm(e) {
-  const r = entCache, e0 = e || { type: 'income', date: new Date().toISOString().slice(0, 10), who: '', amount: '', note: '' };
+  const r = entCache, today = kDay(0), yest = kDay(-1);
+  const e0 = e || { type: 'income', date: today, who: '', amount: '', note: '' };
+  const f = { type: e0.type, who: e0.who, date: e0.date, custom: e0.date !== today && e0.date !== yest };
+  const KC = { income: '#7c93ff', loan: '#ff8a76', payment: '#34d399', expense: '#c084fc' };
+  const val = () => parseInt($('mAmt').value.replace(/\D/g, ''), 10) || 0;
   modal(e ? 'Change entry' : 'Add entry', `
-    <label class="f" for="mType">Kind</label><select class="in" id="mType">${Object.entries(KIND).map(([k, v]) => `<option value="${k}" ${e0.type === k ? 'selected' : ''}>${v}</option>`).join('')}</select>
+    <div class="kinds" role="group" aria-label="Kind">${Object.entries(KIND).map(([k, v]) => `<button type="button" data-k="${k}" style="--kc:${KC[k]}" aria-pressed="${f.type === k}">${I(k)}${v}</button>`).join('')}</div>
     <div id="whoBox"></div>
-    <label class="f" for="mDate">Date</label><input class="in" type="date" id="mDate" value="${e0.date}">
-    <label class="f" for="mAmt">Amount (RWF)</label><input class="in num" id="mAmt" inputmode="numeric" value="${e0.amount === '' ? '' : n0(e0.amount)}" placeholder="0">
-    <label class="f" for="mNote">Note</label><input class="in" id="mNote" maxlength="120" value="${esc(e0.note)}" placeholder="Optional">
+    <label class="f">Date</label><div class="chips" id="dateChips"></div><input class="in" type="date" id="mDate" value="${e0.date}" max="${today}" style="margin-top:10px" aria-label="Date" hidden>
+    <label class="f" for="mAmt" id="amtLbl">Amount</label><div class="amtbox"><input class="in num" id="mAmt" inputmode="numeric" autocomplete="off" value="${e0.amount === '' ? '' : n0(e0.amount)}" placeholder="0"><span>RWF</span></div><div class="delta" id="delta"></div>
+    <div id="noteBox"><label class="f" for="mNote">Note <span class="dim" style="text-transform:none;letter-spacing:0;font-weight:400">(optional)</span></label><input class="in" id="mNote" maxlength="120" value="${esc(e0.note)}"></div>
     <div class="err" id="mErr" role="alert" style="margin-top:10px"></div>`,
-    `<button class="btn" id="mCancel">Cancel</button><button class="btn primary" id="mSave">${e ? 'Save change' : 'Add entry'}</button>`);
-  const who = () => {
-    const t = $('mType').value;
-    $('whoBox').innerHTML = t === 'income' ? '' : `<label class="f" for="mWho">${t === 'expense' ? 'Category' : 'Customer'}</label><select class="in" id="mWho">${(t === 'expense' ? r.categories : r.people).map((x) => `<option ${x.toLowerCase() === (e0.who || '').toLowerCase() ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select>`;
+    `<button class="btn" id="mCancel">Cancel</button>${e ? '' : '<button class="btn" id="mMore">Add another</button>'}<button class="btn primary" id="mSave">${e ? 'Save change' : 'Add entry'}</button>`);
+  $('dlg').querySelector('.df').classList.add('formfoot');
+  const paint = () => {
+    document.querySelectorAll('.kinds button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.k === f.type)));
+    const t = f.type, list = t === 'expense' ? r.categories : r.people;
+    if (t !== 'income' && !list.some((x) => x.toLowerCase() === (f.who || '').toLowerCase())) f.who = list[0] || '';
+    $('whoBox').innerHTML = t === 'income' ? '' : `<label class="f">${t === 'expense' ? 'Category' : 'Customer'}</label>${list.length ? `<div class="chips" id="whoChips">${list.map((x) => `<button type="button" class="chip" data-w="${esc(x)}" aria-pressed="${x.toLowerCase() === (f.who || '').toLowerCase()}">${t === 'expense' ? '' : `<span class="av">${esc(x[0])}</span>`}${esc(x)}</button>`).join('')}</div>` : `<p class="help">${t === 'expense' ? 'Add a category in Settings first.' : 'Add a customer in Customers first.'}</p>`}`;
+    document.querySelectorAll('#whoChips .chip').forEach((c) => c.onclick = () => { f.who = c.dataset.w; paint(); });
+    $('amtLbl').textContent = t === 'income' ? 'Total income for the day' : 'Amount';
+    $('noteBox').hidden = t === 'income';
+    $('dateChips').innerHTML = [['Today', today], ['Yesterday', yest]].map(([l, d]) => `<button type="button" class="chip" data-d="${d}" aria-pressed="${!f.custom && f.date === d}">${l}</button>`).join('') + `<button type="button" class="chip" data-c="1" aria-pressed="${f.custom}">${I('clock')}${f.custom ? day(f.date) : 'Other date'}</button>`;
+    $('mDate').hidden = !f.custom; $('mDate').value = f.date;
+    document.querySelectorAll('#dateChips [data-d]').forEach((c) => c.onclick = () => { f.date = c.dataset.d; f.custom = false; paint(); });
+    document.querySelector('#dateChips [data-c]').onclick = () => { f.custom = true; paint(); $('mDate').focus(); };
+    delta();
   };
-  who(); $('mType').onchange = who;
-  $('mAmt').oninput = (ev) => { const v = ev.target.value.replace(/\D/g, ''); ev.target.value = v ? n0(v) : ''; };
+  const delta = () => {
+    const v = val();
+    $('delta').innerHTML = e && v !== e0.amount ? `<span class="old num">${n0(e0.amount)}</span>${I('arrow')}<b class="new num">${n0(v)}</b><span class="pill ${v > e0.amount ? 'pos' : 'neg'}">${v > e0.amount ? '+' : '−'}${n0(Math.abs(v - e0.amount))}</span>` : '';
+  };
+  document.querySelectorAll('.kinds button').forEach((b) => b.onclick = () => { f.type = b.dataset.k; paint(); });
+  $('mDate').onchange = (ev) => { f.date = ev.target.value || today; paint(); };
+  $('mAmt').oninput = (ev) => { const v = ev.target.value.replace(/\D/g, ''); ev.target.value = v ? n0(v) : ''; delta(); };
+  $('mAmt').onkeydown = (ev) => { if (ev.key === 'Enter') $('mSave').click(); };
   $('mCancel').onclick = closeModal;
-  $('mSave').onclick = async () => {
-    const entry = { id: uid(), type: $('mType').value, date: $('mDate').value, who: $('mWho') ? $('mWho').value : '', amount: parseInt($('mAmt').value.replace(/\D/g, ''), 10) || 0, note: $('mNote').value };
-    busy($('mSave'), true, 'Saving');
+  paint();
+  if (matchMedia('(min-width:761px)').matches) { $('mAmt').focus(); $('mAmt').select(); }
+  const save = async (again) => {
+    const entry = { id: uid(), type: f.type, date: f.date, who: f.type === 'income' ? '' : f.who, amount: val(), note: f.type === 'income' ? '' : $('mNote').value };
+    const btn = again ? $('mMore') : $('mSave');
+    busy(btn, true, 'Saving'); $('mCancel').disabled = true;
     const res = await post(e ? { action: 'entry_edit', id: e.id, entry } : { action: 'entry_add', entry });
-    busy($('mSave'), false);
+    busy(btn, false); $('mCancel').disabled = false;
     if (!res.ok) { $('mErr').textContent = res.error || 'Could not save.'; return; }
-    closeModal(); toast(e ? 'Changed. The old figure is kept in the log.' : 'Entry added.'); render(true);
+    toast(e ? 'Changed. The old figure is kept in the log.' : `${KIND[f.type]} of ${rwf(entry.amount)} added.`);
+    if (again) { $('mAmt').value = ''; $('mNote').value = ''; $('mErr').textContent = ''; $('mAmt').focus(); render(true); return; }
+    closeModal(); render(true);
   };
+  $('mSave').onclick = () => save(false);
+  if ($('mMore')) $('mMore').onclick = () => save(true);
 }
 V.entries.after = () => {
   const sync = () => { Object.assign(st.ent, { q: $('eq').value, type: $('et').value, status: $('es').value, by: $('eb').value, from: $('ef').value, to: $('eto').value }); };
@@ -606,7 +701,7 @@ V.team = async () => {
       <div class="kv"><span class="mute">Entries made</span><b class="num">${u.entered}</b></div>
       <div class="kv"><span class="mute">Last activity</span><span class="small">${when(u.lastSeen)}</span></div>
       ${u.invited ? `<div class="kv"><span class="mute">Setup code</span><span class="pill warn">${I('clock')}Open until ${new Date(u.inviteUntil).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</span></div>` : ''}
-      <button class="btn block" data-inv="${esc(u.name)}" style="margin-top:16px">${I('lock')}${u.ready ? 'Reset pattern (issue setup code)' : 'Issue setup code'}</button></div>`).join('')}</div>`;
+      <button class="btn block" data-inv="${esc(u.name)}" style="margin-top:16px">${I('lock')}${u.ready ? 'Reset pattern' : 'Issue setup code'}</button></div>`).join('')}</div>`;
 };
 V.team.after = () => document.querySelectorAll('button[data-inv]').forEach((b) => b.onclick = () => {
   modal(`Issue a setup code for ${esc(b.dataset.inv)}?`, `<p class="mute">They enter it on the sign-in screen (“First time here?”) and choose their own symbols. Their current pattern keeps working until they do.</p>`, `<button class="btn" id="c">Cancel</button><button class="btn primary" id="s">Issue code</button>`);
@@ -637,10 +732,14 @@ V.settings = async () => {
       <p class="help" style="margin-bottom:16px">Sends one test message now, to check the connection. It is not added to the change log or the email thread.</p>${btn('mtest', 'mail', 'Send test email')}<div class="err" id="mtErr" role="alert" style="margin-top:10px"></div>`
       : `<p class="mute small">Changes are logged, but not mailed. Set <b>OWNER_EMAIL</b>, <b>SMTP_USER</b> and <b>SMTP_PASSWORD</b> on Vercel, redeploy, and the test button appears here.</p>`}</div>
     <div class="card"><div class="ch"><h2>Security</h2></div><p class="mute small" style="margin-bottom:16px">Your admin pattern is changed in the app: Settings → Admin dashboard. A wrong pattern 5 times locks that device for a minute.</p>${btn('exp', 'download', 'Download all data (CSV)')}</div>
-    <div class="card span2"><div class="ch"><h2>Save</h2></div><p class="mute small" style="margin-bottom:16px">Changes apply to both phones within a minute and are written to the activity log.</p><button class="btn primary block" id="sSave">Save settings</button><div class="err" id="sErr" role="alert" style="margin-top:10px"></div></div></div>`;
+    <div class="savebar span2" id="savebar"><div class="grow"><b id="saveTitle">All saved</b><span class="small dim" id="saveSub">Changes apply to both phones within a minute and are written to the activity log.</span><div class="err" id="sErr" role="alert"></div></div><button class="btn primary" id="sSave" disabled>Save settings</button></div></div>`;
 };
 V.settings.after = () => {
-  const paint = () => { $('cats').innerHTML = window._cats.length ? window._cats.map((c, i) => `<span>${esc(c)}<button data-i="${i}" aria-label="Remove ${esc(c)}">${I('x')}</button></span>`).join('') : '<span class="dim small" style="border:0;background:none">No categories yet.</span>'; document.querySelectorAll('#cats button').forEach((b) => b.onclick = () => { window._cats.splice(+b.dataset.i, 1); paint(); }); };
+  const snap = () => JSON.stringify([$('sName').value, $('sOpen').value, $('sStart').value, $('sOver').value, window._cats]);
+  let base = snap();
+  const mark = () => { const d = snap() !== base; $('savebar').classList.toggle('dirty', d); $('sSave').disabled = !d; $('saveTitle').textContent = d ? 'Unsaved changes' : 'All saved'; };
+  ['sName', 'sOpen', 'sStart', 'sOver'].forEach((id) => $(id).addEventListener('input', mark));
+  const paint = () => { mark(); $('cats').innerHTML = window._cats.length ? window._cats.map((c, i) => `<span>${esc(c)}<button data-i="${i}" aria-label="Remove ${esc(c)}">${I('x')}</button></span>`).join('') : '<span class="dim small" style="border:0;background:none">No categories yet.</span>'; document.querySelectorAll('#cats button').forEach((b) => b.onclick = () => { window._cats.splice(+b.dataset.i, 1); paint(); }); };
   paint();
   const add = () => { const v = $('newCat').value.trim(); if (v && !window._cats.some((c) => c.toLowerCase() === v.toLowerCase())) window._cats.push(v); $('newCat').value = ''; paint(); };
   $('addCat').onclick = add; $('newCat').onkeydown = (e) => { if (e.key === 'Enter') add(); };
@@ -657,7 +756,7 @@ V.settings.after = () => {
     const r = await post({ action: 'settings_save', center: $('sName').value, opening: parseInt($('sOpen').value.replace(/\D/g, ''), 10) || 0, start: $('sStart').value, overdueDays: parseInt($('sOver').value, 10) || 0, categories: window._cats });
     busy($('sSave'), false);
     if (!r.ok) { $('sErr').textContent = r.error; return; }
-    $('sErr').textContent = ''; toast('Settings saved.');
+    $('sErr').textContent = ''; base = snap(); mark(); toast('Settings saved.');
   };
 };
 async function exportCsv() { const r = await post({ action: 'export' }); if (r.ok) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([r.csv], { type: 'text/csv' })); a.download = 'ib-hub-data.csv'; a.click(); toast('Download started.'); } else toast(r.error || 'Could not export.', true); }
@@ -699,32 +798,38 @@ V.forecast = async () => {
   const d = await post({ action: 'overview' });
   if (!d.ok) return notice(d.error);
   fcData = d;
-  const order = ['collecting', 'learning', 'daily_checking', 'daily_ready'], at = order.indexOf(d.stage);
-  const names = ['Collecting data', 'First predictions', 'Checking accuracy', 'Monthly unlocked'];
-  const need = d.data.needToCheck, acc = d.accuracy.value, m = d.month;
+  const order = ['collecting', 'learning', 'daily_checking', 'daily_ready'], at = Math.max(0, order.indexOf(d.stage));
+  const steps = [['Collect data', `${d.data.needToStart} days of daily income`], ['First predictions', 'Daily forecasts switch on'], ['Check accuracy', `Scored against real days for ${d.data.scoreDays} days`], ['Monthly unlocked', `Needs ${pct(d.data.trustAccuracy)} accuracy`]];
+  const need = d.data.needToCheck, acc = d.accuracy.value, m = d.month, days = d.data.incomeDays, mark = d.data.trustAccuracy, ready = at === 3;
   const rows = fcTab === 'back' ? d.backtest : d.live;
-  const days = d.data.incomeDays, mark = d.data.trustAccuracy;
+  const target = at === 0 ? d.data.needToStart : need, prog = ready ? 1 : Math.min(1, days / Math.max(1, target)), C = 2 * Math.PI * 62;
+  const titles = ['Collecting your data', 'Learning your patterns', 'Checking its accuracy', 'Fully unlocked'];
+  const nextLine = [`${Math.max(0, d.data.needToStart - days)} more days of income until the first prediction.`, `${Math.max(0, need - days)} more days until it can start checking itself.`, `Reach ${pct(mark)} accuracy over ${d.data.scoreDays} days to unlock monthly predictions. Now ${pct(acc)}.`, 'Retrains every night at 22:00 (Kigali time) on everything entered so far.'][at];
+  const tomorrow = d.upcoming[0], trend = trendChart([...d.runs].reverse(), mark);
   return head('Forecast', 'The model learns from your daily income and checks itself against what really happened', btn('exp', 'download', 'Export data') + btn('train', 'spark', 'Train now', 'primary')) + `
-  <div class="card"><div class="row wrap" style="gap:14px 8px">${names.map((n, i) => `<div class="step ${i < at || at === 3 ? 'done' : i === at ? 'now' : ''}"><span class="n">${i < at || at === 3 ? I('check').replace('class="i ', 'style="width:16px;height:16px;stroke-width:3" class="i ') : i + 1}</span><span>${n}</span></div>`).join('')}</div>
-    <p style="margin-top:18px;font-size:16px;font-weight:600;letter-spacing:-.01em">${esc(d.message)}</p></div>
+  <div class="card fc-hero"><div class="ringw" role="img" aria-label="${days} days of income data collected"><svg viewBox="0 0 150 150"><circle cx="75" cy="75" r="62" fill="none" stroke="rgba(148,163,184,.14)" stroke-width="12"/><circle cx="75" cy="75" r="62" fill="none" stroke="${ready ? '#34d399' : '#7c93ff'}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - prog)}" style="transition:stroke-dashoffset 1s var(--ease)"/></svg><div class="rc"><b class="num">${days}</b><span>days of data</span></div></div>
+    <div class="fc-main"><span class="pill ${ready ? 'pos' : 'acc'}">Stage ${at + 1} of 4</span><h2>${titles[at]}</h2><p>${esc(d.message)}</p><div class="fc-next">${I(ready ? 'clock' : 'arrow')}<span>${nextLine}</span></div></div>
+    <div class="stepper" style="grid-column:1/-1" role="list">${steps.map(([t, x], i) => `<div class="sp ${i < at || ready ? 'done' : i === at ? 'now' : ''}" role="listitem"><div class="dot">${i < at || ready ? I('check') : i + 1}</div><b>${t}</b><span class="d">${x}</span></div>`).join('')}</div></div>
+  <div class="grid g3" style="margin-top:16px">
+    <div class="card"><div class="ch"><h2>Data collected</h2></div><div class="big num">${days}<small class="mute" style="font-size:15px;font-weight:600;letter-spacing:0"> / ${need} days</small></div><div class="bar" style="margin:16px 0 10px"><i style="width:${Math.min(100, (days / need) * 100)}%"></i></div>
+      <div class="small mute">${d.data.entries} entries${d.data.firstDay ? `, ${d.data.firstDay} to ${d.data.lastDay}` : ''}.</div></div>
+    <div class="card"><div class="ch"><h2>Accuracy</h2><span class="pill">${d.accuracy.basis === 'live' ? 'Real predictions' : 'Replayed'}</span></div><div class="big num ${acc == null ? '' : acc >= mark ? 'pos' : 'neg'}">${pct(acc)}</div>
+      <div class="mark"><i style="width:${acc == null ? 0 : acc * 100}%"></i><b style="left:${mark * 100}%"></b></div><div class="small mute">Goal ${pct(mark)} over the last ${d.data.scoreDays} days. Real predictions scored: ${d.accuracy.liveDays}.</div></div>
+    <div class="card"><div class="ch"><h2>${tomorrow ? day(tomorrow.date) : 'Next day'}</h2><span class="pill acc">Prediction</span></div>${tomorrow ? `<div class="big num">${n0(tomorrow.predicted)}<small class="mute" style="font-size:15px;font-weight:600;letter-spacing:0"> RWF</small></div><div class="small mute" style="margin-top:16px">Likely between <b class="num" style="color:var(--text)">${n0(tomorrow.low)}</b> and <b class="num" style="color:var(--text)">${n0(tomorrow.high)}</b></div>` : empty('forecast', 'Not yet', 'Predictions begin once there is enough data.')}</div>
+  </div>
   <div class="grid g2" style="margin-top:16px">
-    <div class="card"><div class="ch"><h2>Data collected</h2></div><div class="num" style="font-size:34px;font-weight:700;letter-spacing:-.04em">${days} <small class="mute" style="font-size:15px;font-weight:600;letter-spacing:0">of ${need} days</small></div><div class="bar" style="margin:14px 0 10px"><i style="width:${Math.min(100, (days / need) * 100)}%"></i></div>
-      <div class="small mute">${days < d.data.needToStart ? `${d.data.needToStart - days} more days until the first prediction. ` : `Predictions start at ${d.data.needToStart} days; ${need} lets it check itself. `}${d.data.entries} entries${d.data.firstDay ? `, ${d.data.firstDay} to ${d.data.lastDay}` : ''}.</div></div>
-    <div class="card"><div class="ch"><h2>Accuracy ${d.accuracy.basis === 'live' ? '· real predictions' : '· replayed on past days'}</h2></div><div class="num ${acc == null ? '' : acc >= mark ? 'pos' : 'neg'}" style="font-size:34px;font-weight:700;letter-spacing:-.04em">${pct(acc)}</div>
-      <div class="bar" style="margin:14px 0 10px;position:relative;overflow:visible"><i style="width:${acc == null ? 0 : acc * 100}%"></i><b style="position:absolute;left:${mark * 100}%;top:-4px;width:2px;height:16px;border-radius:2px;background:var(--pos)" title="Goal"></b></div>
-      <div class="small mute">Goal ${pct(mark)} over the last ${d.data.scoreDays} days switches monthly predictions on. Real predictions scored so far: ${d.accuracy.liveDays}.</div></div>
     <div class="card span2"><div class="ch"><h2>Predicted against real</h2><div class="seg" role="group" aria-label="Chart source"><button id="tB" aria-pressed="${fcTab === 'back'}">Replay</button><button id="tL" aria-pressed="${fcTab === 'live'}">Live</button></div></div>
       ${compareChart(rows)}<div class="legend" style="margin-top:12px"><span><i style="background:#7c93ff"></i>Real income</span><span><i style="background:#fbbf24;border-radius:50%"></i>Model prediction</span></div>
       <p class="help">${fcTab === 'back' ? 'Replay: each past day is predicted using only the days before it, so you see right away how good it would have been.' : 'Live: the prediction saved the evening before, against what the day really made. It fills in one day at a time.'}</p></div>
-    <div class="card span2"><div class="ch"><h2>Is it improving? Accuracy after each run</h2></div>${trendChart([...d.runs].reverse(), mark)}<div class="legend" style="margin-top:12px"><span><i style="background:#7c93ff;border-radius:50%"></i>Replayed on past days</span><span><i style="background:#34d399;border-radius:50%"></i>Real predictions</span></div><p class="help">It retrains every night on everything entered so far.</p></div>
-    <div class="card span2"><div class="ch"><h2>Next 7 days</h2></div>${d.upcoming.length ? `<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px">${d.upcoming.map((u) => `<div class="tile"><div class="small mute">${day(u.date)}</div><div class="num" style="font-size:22px;font-weight:700;letter-spacing:-.03em;margin:4px 0">${n0(u.predicted)}</div><div class="small dim">${short(u.low)} – ${short(u.high)}</div></div>`).join('')}</div>` : empty('forecast', 'Predictions start soon', 'They begin once there is enough data.')}</div>
-    <div class="card"><div class="ch"><h2>This month</h2></div>${m.locked ? `<div class="row" style="gap:12px;align-items:flex-start"><span class="ic" style="background:var(--s2);color:var(--dim)">${I('lock')}</span><span class="mute small">${esc(m.reason)}</span></div>` : `<div class="small mute">Expected income for ${esc(m.month)}</div><div class="num" style="font-size:32px;font-weight:700;letter-spacing:-.04em;margin:4px 0">${n0(m.expected)} <small class="mute" style="font-size:14px;font-weight:600;letter-spacing:0">RWF</small></div><div class="small mute" style="margin-bottom:8px">Likely between ${n0(m.low)} and ${n0(m.high)}. ${n0(m.soFar)} is in already, ${m.daysLeft} days to come.</div>
+    <div class="card span2"><div class="ch"><h2>Is it improving?</h2><span class="small dim">Accuracy after each nightly run</span></div>${trend}${trend.includes('class="cw"') ? '<div class="legend" style="margin-top:12px"><span><i style="background:#7c93ff;border-radius:50%"></i>Replayed on past days</span><span><i style="background:#34d399;border-radius:50%"></i>Real predictions</span></div>' : ''}</div>
+    <div class="card span2"><div class="ch"><h2>Next 7 days</h2></div>${d.upcoming.length ? `<div class="fgrid">${d.upcoming.map((u, i) => `<div class="tile"><div class="small mute">${i === 0 ? 'Tomorrow' : day(u.date)}</div><div class="num" style="font-size:22px;font-weight:700;letter-spacing:-.03em;margin:4px 0">${n0(u.predicted)}</div><div class="small dim">${short(u.low)} – ${short(u.high)}</div></div>`).join('')}</div>` : empty('forecast', 'Predictions start soon', 'They begin once there is enough data.')}</div>
+    <div class="card"><div class="ch"><h2>This month</h2>${m.locked ? `<span class="pill">${I('lock')}Locked</span>` : `<span class="pill pos">${I('check')}Unlocked</span>`}</div>${m.locked ? `<div class="row" style="gap:12px;align-items:flex-start"><span class="ic" style="background:var(--s2);color:var(--dim)">${I('lock')}</span><span class="mute small">${esc(m.reason)}</span></div>` : `<div class="small mute">Expected income for ${esc(m.month)}</div><div class="big num" style="margin:6px 0 4px">${n0(m.expected)}<small class="mute" style="font-size:14px;font-weight:600;letter-spacing:0"> RWF</small></div><div class="small mute" style="margin-bottom:8px">Likely between ${n0(m.low)} and ${n0(m.high)}. ${n0(m.soFar)} is in already, ${m.daysLeft} days to come.</div>
       ${[['Expected income', n0(m.expected), ''], ['Recurring costs', '− ' + n0(m.recurringTotal), 'neg'], ['Usual other expenses', '− ' + n0(m.usualOtherExpenses), 'neg'], ['Expected left over', n0(m.expectedNet), m.expectedNet >= 0 ? 'pos' : 'neg']].map(([l, v, c], i) => `<div class="kv" ${i === 3 ? 'style="font-weight:700"' : ''}><span class="mute">${l}</span><span class="num ${c}">${v}</span></div>`).join('')}`}</div>
     <div class="card"><div class="ch"><h2>Recurring costs</h2></div><p class="small mute" style="margin-bottom:8px">Costs that come every month, like rent. Used only for the month outlook; nothing is posted to the books.</p>
       ${d.recurring.map((r) => `<div class="kv"><span class="${r.active ? '' : 'mute'}">${r.active ? '' : '<s>'}${esc(r.name)}${r.active ? '' : '</s>'} <span class="dim small">day ${r.day}</span></span><span class="row"><b class="num">${n0(r.amount)}</b>${r.active ? `<button class="btn sm" data-stop="${r.id}">Stop</button>` : '<span class="pill">Stopped</span>'}</span></div>`).join('') || '<div class="small dim" style="padding:8px 0">None yet.</div>'}
-      <div class="row wrap" style="margin-top:14px"><input class="in" id="rn" placeholder="Name (Rent)" aria-label="Name" style="flex:2 1 130px"><input class="in" id="ra" placeholder="Amount" aria-label="Amount" inputmode="numeric" style="flex:1 1 100px"><input class="in" id="rd" placeholder="Day 1–28" aria-label="Day of month" inputmode="numeric" style="flex:1 1 90px"></div><button class="btn block" id="radd" style="margin-top:12px">${I('add')}Add recurring cost</button></div>
-    <div class="card"><div class="ch"><h2>Past months · predicted vs real</h2></div>${d.monthHistory.length ? d.monthHistory.map((h) => `<div class="kv small"><span>${esc(h.month)}</span><span class="num mute">${n0(h.predicted)} → <b style="color:var(--text)">${n0(h.actual)}</b></span><span class="pill">${h.actual ? 'off ' + pct(Math.abs(h.predicted - h.actual) / h.actual) : '–'}</span></div>`).join('') : '<div class="small dim">Month predictions are compared here once a month has finished.</div>'}</div>
-    <div class="card"><div class="ch"><h2>Training log</h2></div>${d.runs.length ? d.runs.slice(0, 8).map((r) => `<div class="kv small"><span>${r.ranOn}</span><span class="mute">${r.days} days</span><span class="num">${pct(r.backtest)} <span class="dim">/</span> ${pct(r.live)}</span></div>`).join('') + '<p class="help">Replay accuracy / real accuracy</p>' : '<div class="small dim">No training run yet. It runs every night, or press Train now.</div>'}</div>
+      <div class="recur" style="margin-top:14px"><input class="in" id="rn" placeholder="Name (Rent)" aria-label="Name"><input class="in" id="ra" placeholder="Amount" aria-label="Amount" inputmode="numeric"><input class="in" id="rd" placeholder="Day 1–28" aria-label="Day of month" inputmode="numeric"><button class="btn" id="radd">${I('add')}Add</button></div></div>
+    <div class="card"><div class="ch"><h2>Past months</h2><span class="small dim">predicted vs real</span></div>${d.monthHistory.length ? d.monthHistory.map((h) => `<div class="kv small"><span>${esc(h.month)}</span><span class="num mute">${n0(h.predicted)} → <b style="color:var(--text)">${n0(h.actual)}</b></span><span class="pill">${h.actual ? 'off ' + pct(Math.abs(h.predicted - h.actual) / h.actual) : '–'}</span></div>`).join('') : '<div class="small dim">Month predictions are compared here once a month has finished.</div>'}</div>
+    <div class="card"><div class="ch"><h2>Training log</h2><span class="small dim">replay / real</span></div>${d.runs.length ? d.runs.slice(0, 8).map((r) => `<div class="kv small"><span>${r.ranOn}</span><span class="mute">${r.days} days</span><span class="num">${pct(r.backtest)} <span class="dim">/</span> ${pct(r.live)}</span></div>`).join('') : '<div class="small dim">No training run yet. It runs every night, or press Train now.</div>'}</div>
   </div>`;
 };
 V.forecast.after = () => {

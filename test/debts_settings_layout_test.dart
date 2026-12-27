@@ -95,6 +95,7 @@ void main() {
         await tester.pumpWidget(app(const SettingsScreen()));
         await tester.pump(const Duration(milliseconds: 100));
         await tester.pump(const Duration(seconds: 2));
+        await tester.scrollUntilVisible(find.text('Overdue'), 200);
         expect(find.text('Overdue'), findsOneWidget);
         await tester.scrollUntilVisible(find.text('Dark'), 200);
         await tester.drag(find.byType(ListView), const Offset(0, -150));

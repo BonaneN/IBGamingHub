@@ -12,6 +12,7 @@ import '../../core/widgets/shapes.dart';
 import '../../data/repositories/ledger_repository.dart';
 import '../../domain/models.dart';
 import '../../providers.dart';
+import '../day/day_sheet.dart';
 import '../shell/sync_chip.dart';
 import 'entry_sheet.dart';
 
@@ -208,13 +209,14 @@ class _AddScreenState extends ConsumerState<AddScreen> {
       Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           const Expanded(child: SectionHead('Recent entries')),
+          TextButton(onPressed: () => showDaySheet(context, todayYmd()), child: const Text('Today')),
           if (recent.isNotEmpty) TextButton(onPressed: () => showEntriesSheet(context), child: const Text('See all')),
         ]),
         if (recent.isEmpty)
           AppCard(child: Text('Nothing recorded yet.', style: TextStyle(color: b.muted)))
         else
           RowCard(children: [
-            for (final (i, e) in recent.take(8).indexed) EntryRow(e, divider: i < 7 && i < recent.length - 1, onTap: () => showEntrySheet(context, e)),
+            for (final (i, e) in recent.take(8).indexed) EntryRow(e, divider: i < 7 && i < recent.length - 1, onTap: () => quickEdit(context, e)),
           ]),
       ]),
     ]);

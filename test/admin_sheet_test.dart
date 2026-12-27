@@ -61,6 +61,7 @@ void main() {
 
   testWidgets('the owner sets an admin pattern once, then opens the dashboard with it', (tester) async {
     await run(tester, pin: '1234', name: 'RWIGEMA', body: (pump, code, server, opened) async {
+      await tester.scrollUntilVisible(find.text('Admin dashboard'), 300, scrollable: find.byType(Scrollable).first);
       expect(find.text('Admin dashboard'), findsOneWidget);
       await tester.tap(find.text('Admin dashboard'));
       await pump(900);
@@ -89,6 +90,8 @@ void main() {
   testWidgets('the other person never sees the admin dashboard', (tester) async {
     await run(tester, pin: '4321', name: 'IBRAH', body: (pump, code, server, opened) async {
       expect(find.text('Settings'), findsWidgets);
+      await tester.drag(find.byType(Scrollable).first, const Offset(0, -2000));
+      await tester.pump(const Duration(milliseconds: 300));
       expect(find.text('Admin dashboard'), findsNothing);
     });
   });

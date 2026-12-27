@@ -13,6 +13,7 @@ import '../../core/widgets/shapes.dart';
 import '../../domain/models.dart';
 import '../../domain/report.dart';
 import '../../providers.dart';
+import '../day/day_sheet.dart';
 import '../debts/person_sheet.dart';
 import '../shell/sync_chip.dart';
 
@@ -131,6 +132,20 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
           kpi('Balance', fmt(r.totalBalance)),
         ]),
       ),
+      if (period == Period.day)
+        AppCard(
+          onTap: () => showDaySheet(context, date),
+          padding: const EdgeInsets.fromLTRB(18, 14, 14, 14),
+          child: Row(children: [
+            Icon(Icons.edit_note_rounded, color: b.accent, size: 26),
+            const SizedBox(width: 12),
+            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              const Text("This day's records", style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+              Text('See every entry, fix an amount or remove one', style: TextStyle(color: b.muted, fontSize: 13)),
+            ])),
+            Icon(Icons.chevron_right_rounded, color: b.muted),
+          ]),
+        ),
       if (r.missingIncome.isNotEmpty)
         Callout(
           tone: CalloutTone.warn,
@@ -163,7 +178,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
       if (week) ...[
         Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           const SectionHead('Day by day'),
-          AppCard(padding: const EdgeInsets.fromLTRB(14, 14, 14, 10), child: _DayTable(r)),
+          AppCard(padding: const EdgeInsets.fromLTRB(14, 14, 14, 10), child: _DayTable(r, onDay: (y) => showDaySheet(context, y))),
         ]),
         Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           const SectionHead('Each day'),
@@ -338,8 +353,9 @@ class _Key extends StatelessWidget {
 }
 
 class _DayTable extends StatelessWidget {
-  const _DayTable(this.r);
+  const _DayTable(this.r, {this.onDay});
   final Report r;
+  final void Function(String date)? onDay;
 
   @override
   Widget build(BuildContext context) {
@@ -351,7 +367,10 @@ class _DayTable extends StatelessWidget {
             child: Text(s, textAlign: first ? TextAlign.left : TextAlign.right, style: num(TextStyle(fontSize: 13.5, fontWeight: head || bold ? FontWeight.w800 : FontWeight.w600, color: color ?? (head ? b.muted : null)))),
           ),
         );
-    Widget row(List<Widget> cells, {Border? border}) => Container(decoration: BoxDecoration(border: border), child: Row(children: cells));
+    Widget row(List<Widget> cells, {Border? border, String? date}) {
+      final r = Container(decoration: BoxDecoration(border: border), child: Row(children: cells));
+      return date == null || onDay == null ? r : InkWell(onTap: () => onDay!(date), child: r);
+    }
     final t = r.totals;
     return Column(children: [
       row([cell('Day', head: true, first: true), cell('Income', head: true), cell('Credit', head: true), cell('Paid', head: true), cell('Exp.', head: true), cell('Net', head: true)], border: Border(bottom: BorderSide(color: b.ink, width: 2))),
@@ -361,9 +380,9 @@ class _DayTable extends StatelessWidget {
           cell(x.income == null ? '?' : short(x.income!), color: x.income == null ? b.o : null),
           cell(short(x.loans)), cell(short(x.collected)), cell(short(x.expenses)),
           cell(short(x.net), color: x.net < 0 ? b.o : null),
-        ], border: Border(bottom: BorderSide(color: b.line))),
+        ], border: Border(bottom: BorderSide(color: b.line)), date: x.date),
       row([cell('Total', bold: true, first: true), cell(short(t.income), bold: true), cell(short(t.loans), bold: true), cell(short(t.collected), bold: true), cell(short(t.expenses), bold: true), cell(short(t.net), bold: true)], border: Border(top: BorderSide(color: b.ink, width: 2))),
-      Padding(padding: const EdgeInsets.only(top: 8), child: Align(alignment: Alignment.centerLeft, child: Text('A ? means that day’s income was not entered.', style: TextStyle(color: b.muted, fontSize: 12.5)))),
+      Padding(padding: const EdgeInsets.only(top: 8), child: Align(alignment: Alignment.centerLeft, child: Text('A ? means that day’s income was not entered. Tap a day to edit its records.', style: TextStyle(color: b.muted, fontSize: 12.5)))),
     ]);
   }
 }
