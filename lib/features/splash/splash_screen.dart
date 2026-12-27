@@ -110,7 +110,7 @@ class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMix
               final p = _load.value;
               final done = p >= 1;
               return Stack(children: [
-                const Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(gradient: RadialGradient(center: Alignment(0, -.2), radius: 1.0, colors: [Color(0xFF14151B), Colors.black])))),
+                const Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(gradient: RadialGradient(center: Alignment(0, -.2), radius: 1.0, colors: [Color(0xFF141416), Colors.black])))),
                 Positioned.fill(child: CustomPaint(painter: _SpeedLines(_loop.value))),
                 const Positioned.fill(child: DriftingShapes()),
                 SafeArea(
@@ -305,9 +305,9 @@ class _KickOff extends StatelessWidget {
               boxShadow: [BoxShadow(color: b.accent.withValues(alpha: .35 + .3 * pulse), blurRadius: 22 + 14 * pulse, offset: const Offset(0, 8))],
             ),
             child: const Row(mainAxisSize: MainAxisSize.min, children: [
-              Icon(Icons.play_arrow_rounded, color: Color(0xFF0B0F20), size: 32),
+              Icon(Icons.play_arrow_rounded, color: Color(0xFF0A0A0A), size: 32),
               SizedBox(width: 6),
-              Text('KICK OFF', style: TextStyle(color: Color(0xFF0B0F20), fontSize: 21, fontWeight: FontWeight.w900, fontStyle: FontStyle.italic, letterSpacing: 2.4)),
+              Text('KICK OFF', style: TextStyle(color: Color(0xFF0A0A0A), fontSize: 21, fontWeight: FontWeight.w900, fontStyle: FontStyle.italic, letterSpacing: 2.4)),
             ]),
           )),
         ),

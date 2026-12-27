@@ -21,9 +21,9 @@ class Brand extends ThemeExtension<Brand> {
     t: Color(0xFF14975F), s: Color(0xFFA03FAB), accent: Color(0xFF3B63F5), heroA: Color(0xFF26338F), heroB: Color(0xFF0E1330),
   );
   static const dark = Brand(
-    bg: Color(0xFF0B0F20), surface: Color(0xFF151B36), surface2: Color(0xFF1E2646), ink: Color(0xFFEEF1FF),
-    muted: Color(0xFF9AA4CE), line: Color(0xFF29315C), x: Color(0xFF7FA0FF), o: Color(0xFFFF8070),
-    t: Color(0xFF45D893), s: Color(0xFFDC8AE6), accent: Color(0xFF7FA0FF), heroA: Color(0xFF2A3A9E), heroB: Color(0xFF0F1432),
+    bg: Color(0xFF000000), surface: Color(0xFF111113), surface2: Color(0xFF1B1B1F), ink: Color(0xFFF5F5F7),
+    muted: Color(0xFFA1A1AA), line: Color(0xFF2A2A30), x: Color(0xFF7FA0FF), o: Color(0xFFFF8070),
+    t: Color(0xFF45D893), s: Color(0xFFDC8AE6), accent: Color(0xFF7FA0FF), heroA: Color(0xFF2C2C34), heroB: Color(0xFF0D0D0F),
   );
 
   Color shape(String k) => switch (k) { 'x' => x, 'o' => o, 't' => t, _ => s };
@@ -59,7 +59,7 @@ ThemeData buildTheme(Brightness br) {
   return base.copyWith(
     scaffoldBackgroundColor: b.bg,
     colorScheme: ColorScheme.fromSeed(seedColor: b.accent, brightness: br).copyWith(
-      primary: b.accent, onPrimary: br == Brightness.dark ? const Color(0xFF0B0F20) : Colors.white,
+      primary: b.accent, onPrimary: br == Brightness.dark ? const Color(0xFF0A0A0A) : Colors.white,
       surface: b.surface, onSurface: b.ink, error: b.o,
     ),
     textTheme: text,

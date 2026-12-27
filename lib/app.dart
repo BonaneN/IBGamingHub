@@ -86,7 +86,7 @@ class _IbgAppState extends ConsumerState<IbgApp> with WidgetsBindingObserver {
       themeMode: ref.watch(themeModeProvider),
       // On a computer or tablet the app stays a phone-width column in the middle, so it never stretches.
       builder: (context, child) => ColoredBox(
-        color: const Color(0xFF0B0F20),
+        color: Colors.black,
         child: Center(child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 520), child: child)),
       ),
       home: AnimatedSwitcher(
