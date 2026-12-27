@@ -1,5 +1,8 @@
 {
   "crons": [{ "path": "/api/cron/train", "schedule": "0 20 * * *" }],
+  "redirects": [
+    { "source": "/((?!api/).*)", "destination": "https://ibg-hub.pages.dev/$1", "permanent": false }
+  ],
   "headers": [
     { "source": "/(.*)", "headers": [
       { "key": "X-Content-Type-Options", "value": "nosniff" },

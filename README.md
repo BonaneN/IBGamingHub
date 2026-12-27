@@ -77,6 +77,7 @@ The site (the app, `/admin`, `/predictions`) is served by Cloudflare Pages at **
 - **Settings** live on the Pages project (Cloudflare dashboard -> Workers & Pages -> ibg-hub -> Settings -> Variables): `UPSTREAM` (the Vercel address) and the secret `PROXY_SECRET`. Put the same `PROXY_SECRET` on Vercel (Project -> Settings -> Environment Variables) and redeploy, so the wrong-code limit stays per person.
 - **Why the backend is still on Vercel:** the free limit is about 10 ms of CPU per request, and the code check (`scrypt`) and the training need more. Moving the Python backend to Cloudflare needs the paid plan.
 - The old Worker `ib-gaming-hub.<account>.workers.dev` now only redirects to the Pages address.
+- **The Vercel address redirects too:** `backend/vercel.json` sends every page and file of `ib-gaming-hub.vercel.app` to `ibg-hub.pages.dev` (temporary 307). `/api/*` is left alone on purpose: the Cloudflare front door calls it there, so redirecting it would loop. To undo, delete the `redirects` block.
 
 ## The predictions (owner only: `/predictions/`)
 
