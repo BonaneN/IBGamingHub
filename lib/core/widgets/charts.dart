@@ -233,7 +233,7 @@ class SplitBar extends StatelessWidget {
                     child: Padding(
                       padding: const EdgeInsets.only(right: 2),
                       child: DecoratedBox(
-                        decoration: BoxDecoration(color: p.hollow ? null : p.color, border: p.hollow ? Border.all(color: p.color, width: 2) : null, borderRadius: BorderRadius.circular(height)),
+                        decoration: BoxDecoration(color: p.hollow ? p.color.withValues(alpha: .3) : p.color, border: p.hollow ? Border.all(color: p.color, width: 2) : null, borderRadius: BorderRadius.circular(height)),
                       ),
                     ),
                   ),

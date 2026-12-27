@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ibg_hub/core/widgets/debt_widgets.dart';
 import 'package:ibg_hub/domain/ledger.dart';
 import 'package:ibg_hub/domain/models.dart';
 import 'package:ibg_hub/domain/report.dart';
@@ -52,6 +53,45 @@ void main() {
     expect(r.owing.firstWhere((o) => o.name == 'Old').overdue, true);
     expect(r.owing.firstWhere((o) => o.name == 'New').overdue, false);
     expect(insightsFor(r, week: false).any((i) => i.text.contains('overdue')), true);
+  });
+
+  test('each loan is overdue on its own: only the part from an earlier month counts', () {
+    final d = LedgerData(
+      debts: const [MoneyLine('2026-11-10', 'Mix', 10000), MoneyLine('2026-12-02', 'Mix', 50000), MoneyLine('2026-12-03', 'Fresh', 7000)],
+      pays: const [MoneyLine('2026-11-20', 'Mix', 2000)], exps: const [], income: const {}, opening: 0, overdueDays: 14,
+    );
+    final r = summarize(d, from: '2026-12-05', to: '2026-12-05', today: '2026-12-05');
+    final mix = r.owing.firstWhere((o) => o.name == 'Mix');
+    expect(mix.owed, 58000);
+    expect(mix.overdue, true);
+    expect(mix.overdueAmount, 8000); // payments clear the oldest loan first: 10,000 - 2,000 still late
+    final fresh = r.owing.firstWhere((o) => o.name == 'Fresh');
+    expect(fresh.overdue, false);
+    expect(fresh.overdueAmount, 0);
+  });
+
+  test('a December loan turns overdue on 1 January, not before', () {
+    expect(isOverdue('2026-12-31', '2026-12-31'), false);
+    expect(isOverdue('2026-12-31', '2027-01-01'), true);
+    expect(dueDateOf('2026-12-15'), '2026-12-31');
+    expect(dueDateOf('2027-02-03'), '2027-02-28');
+  });
+
+  test('debtors are listed from the biggest amount owed down to the smallest, overdue or not', () {
+    final rows = [
+      (name: 'Small late', owed: 5000, overdue: true),
+      (name: 'Big', owed: 90000, overdue: false),
+      (name: 'Paid', owed: 0, overdue: false),
+      (name: 'Mid', owed: 20000, overdue: true),
+    ]..sort(compareDebtors);
+    expect(rows.map((r) => r.name).toList(), ['Big', 'Mid', 'Small late', 'Paid']);
+  });
+
+  test('customers with part of their debt overdue only count that part as late', () {
+    final b = ageBuckets([(owed: 60000, days: 40, overdue: true, overdueAmount: 10000), (owed: 7000, days: 2, overdue: false, overdueAmount: 0)]);
+    expect(b.late, 10000);
+    expect(b.fresh, 57000);
+    expect(b.lateCount, 1);
   });
 
   test('weekly trend lines up with the weekly report', () {

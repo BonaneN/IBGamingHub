@@ -122,3 +122,30 @@ def test_team_people_and_setup_codes(api):
     s, b = adm(api, t, "person_add", name="Didier", notes="0722")
     assert [p["name"] for p in b["items"]] == ["Didier", "Patrick"]
     assert adm(api, t, "person_notes", name="Didier", notes="0788")[1]["items"][0]["notes"] == "0788"
+
+
+def test_business_report_compares_months_and_ages_each_loan_on_its_own(api, clock):
+    from datetime import datetime, timezone
+    clock.t = datetime(2026, 12, 20, 9, 0, tzinfo=timezone.utc).timestamp() * 1000
+    rows = [
+        ("income", "", 40000, "2026-11-10"), ("income", "", 60000, "2026-12-01"), ("income", "", 80000, "2026-12-02"),
+        ("loan", "Patrick", 10000, "2026-11-12"), ("loan", "Patrick", 30000, "2026-12-02"),
+        ("payment", "Patrick", 4000, "2026-12-03"), ("expense", "Rent", 20000, "2026-12-01"),
+    ]
+    for i, (typ, who, amt, day) in enumerate(rows, 1):
+        assert call(api, "4321", "add", entry=entry(i, type=typ, who=who, amount=amt, date=day))[0] == 200
+    tok = owner_token(api)
+    s, b = adm(api, tok, "report", scope="month", key="2026-12")
+    assert s == 200 and b["label"] == "December 2026"
+    assert b["totals"] == {"income": 140000, "loans": 30000, "collected": 4000, "expenses": 20000, "net": 94000}
+    assert b["prev"]["income"] == 40000 and b["change"]["income"] == 250
+    assert b["best"] == {"date": "2026-12-02", "income": 80000}
+    # payments clear the oldest loan first: 10,000 - 4,000 is still late, the December loan is not
+    assert b["debt"]["owed"] == 36000 and b["debt"]["late"] == 6000 and b["debt"]["lateCount"] == 1
+    assert b["debt"]["buckets"] == {"onTime": 30000, "late1": 6000, "late2": 0}
+    assert b["expenseBy"] == [{"name": "Rent", "amount": 20000, "share": 100}]
+    assert any(i["tone"] == "bad" and "Patrick" in i["text"] for i in b["insights"])
+    s, y = adm(api, tok, "report", scope="year", key="2026")
+    assert y["totals"]["income"] == 180000 and [p["d"] for p in y["trend"]][-2:] == ["2026-11", "2026-12"]
+    s, odd = adm(api, tok, "report", scope="month", key="not-a-month")
+    assert s == 200 and odd["scope"] == "month"

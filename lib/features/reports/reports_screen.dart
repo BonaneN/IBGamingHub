@@ -1,6 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:share_plus/share_plus.dart';
 
 import '../../core/config.dart';
 import '../../core/theme/app_theme.dart';
@@ -8,13 +7,11 @@ import '../../core/utils/dates.dart';
 import '../../core/utils/format.dart';
 import '../../core/widgets/charts.dart';
 import '../../core/widgets/common.dart';
-import '../../core/widgets/debt_widgets.dart';
 import '../../core/widgets/shapes.dart';
 import '../../domain/models.dart';
 import '../../domain/report.dart';
 import '../../providers.dart';
 import '../day/day_sheet.dart';
-import '../debts/person_sheet.dart';
 import '../shell/sync_chip.dart';
 
 class ReportsScreen extends ConsumerStatefulWidget {
@@ -160,7 +157,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
         const SectionHead('Cash flow'),
         AppCard(
           child: Column(children: [
-            SplitBar(parts: [SplitPart(t.cash.clamp(0, 1 << 40).toDouble(), b.x), SplitPart(t.loans.toDouble(), b.o)]),
+            SplitBar(parts: [SplitPart(t.cash.clamp(0, 1000000000000).toDouble(), b.x), SplitPart(t.loans.toDouble(), b.o)]),
             const SizedBox(height: 14),
             _Flow('x', 'Income', fmt(t.income)),
             _Flow('o', 'On credit${share == null ? '' : ' ($share%)'}', fmt(t.loans), indent: true),
@@ -222,7 +219,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
         SectionHead('Balance at end of ${month ? 'period' : week ? 'week' : 'day'}'),
         AppCard(
           child: Column(children: [
-            SplitBar(parts: [SplitPart(r.cashEnd.clamp(0, 1 << 40).toDouble(), b.ink), SplitPart(r.debtsOwed.toDouble(), b.o, hollow: true)]),
+            SplitBar(parts: [SplitPart(r.cashEnd.clamp(0, 1000000000000).toDouble(), b.ink), SplitPart(r.debtsOwed.toDouble(), b.o, hollow: true)]),
             const SizedBox(height: 14),
             _Flow(null, 'Cash in hand', fmt(r.cashEnd)),
             _Flow(null, 'Customers owe us', fmt(r.debtsOwed)),
@@ -234,44 +231,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
           ]),
         ),
       ]),
-      if (r.owing.isNotEmpty)
-        Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          SectionHead('Who owes us', trailing: LinkButton('Open debts', onTap: () => ref.read(tabProvider.notifier).go(3))),
-          for (final (i, o) in r.owing.take(8).indexed)
-            Padding(
-              padding: EdgeInsets.only(bottom: i == 7 || i == r.owing.length - 1 ? 0 : 10),
-              child: CustomerRow(name: o.name, owed: o.owed, days: o.days, overdue: o.overdue, onTap: () => showPersonSheet(context, o.name)),
-            ),
-        ]),
-      if (d.insights.isNotEmpty)
-        Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const SectionHead('What stood out'),
-          AppCard(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-            child: Column(children: [
-              for (final (i, x) in d.insights.indexed)
-                Container(
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                  decoration: BoxDecoration(border: i == d.insights.length - 1 ? null : Border(bottom: BorderSide(color: b.line))),
-                  child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Padding(padding: const EdgeInsets.only(top: 6, right: 12), child: Container(width: 10, height: 10, decoration: BoxDecoration(shape: BoxShape.circle, color: switch (x.tone) { Tone.good => b.t, Tone.warn => b.o, Tone.info => b.muted }))),
-                    Expanded(child: Text(x.text, style: const TextStyle(fontSize: 15.5, height: 1.35))),
-                  ]),
-                ),
-            ]),
-          ),
-        ]),
-      AppButton(label: 'Share this report', secondary: true, icon: const Icon(Icons.ios_share_rounded, size: 20), onTap: () => SharePlus.instance.share(ShareParams(text: _text(r)))),
     ];
-  }
-
-  String _text(Report r) {
-    final t = r.totals;
-    final rg = _range();
-    return '$kAppName, ${month ? 'monthly' : week ? 'weekly' : 'daily'} report\n${rg.label}\n\n'
-        'Income: ${fmt(t.income)} RWF\n  On credit: ${fmt(t.loans)}\n  Cash received: ${fmt(t.cash)}\nDebts collected: ${fmt(t.collected)}\nExpenses: ${fmt(t.expenses)}\nNet cash: ${signed(t.net)}'
-        '\n\nCash in hand: ${fmt(r.cashEnd)}\nCustomers owe: ${fmt(r.debtsOwed)}\nTotal balance: ${fmt(r.totalBalance)} RWF'
-        '${r.owing.isEmpty ? '' : '\n\nWho owes us:\n${r.owing.take(8).map((p) => '${p.name}: ${fmt(p.owed)}').join('\n')}'}';
   }
 }
 

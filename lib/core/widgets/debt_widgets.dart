@@ -36,27 +36,27 @@ class AgeBuckets {
   int get total => fresh + aging + late;
 }
 
-AgeBuckets ageBuckets(Iterable<({int owed, int? days, bool overdue})> rows) {
+AgeBuckets ageBuckets(Iterable<({int owed, int? days, bool overdue, int overdueAmount})> rows) {
   var f = 0, a = 0, l = 0, n = 0;
   for (final r in rows) {
     if (r.owed <= 0) continue;
-    switch (ageStage(r.days, r.overdue)) {
-      case AgeStage.fresh:
-        f += r.owed;
-      case AgeStage.aging:
-        a += r.owed;
-      case AgeStage.overdue:
-        l += r.owed;
-        n++;
+    // Each loan has its own due date: only the late part is overdue, the rest of what they owe is still on time.
+    if (r.overdue && r.overdueAmount > 0) {
+      l += r.overdueAmount;
+      f += r.owed - r.overdueAmount;
+      n++;
+    } else if (ageStage(r.days, false) == AgeStage.aging) {
+      a += r.owed;
+    } else {
+      f += r.owed;
     }
   }
   return AgeBuckets(f, a, l, n);
 }
 
-/// Overdue first, then the biggest debt, then settled people by name.
+/// Who owes the most first, down to the least; settled people last, by name.
 int compareDebtors(({String name, int owed, bool overdue}) a, ({String name, int owed, bool overdue}) b) {
   if ((a.owed > 0) != (b.owed > 0)) return a.owed > 0 ? -1 : 1;
-  if (a.overdue != b.overdue) return a.overdue ? -1 : 1;
   if (a.owed != b.owed) return b.owed.compareTo(a.owed);
   return a.name.toLowerCase().compareTo(b.name.toLowerCase());
 }
@@ -222,11 +222,13 @@ class OverdueChip extends StatelessWidget {
 
 /// One customer: avatar, name, how long they have owed, amount. Used on Home, Debts and Reports.
 class CustomerRow extends StatelessWidget {
-  const CustomerRow({super.key, required this.name, required this.owed, required this.days, required this.overdue, this.onTap});
+  const CustomerRow({super.key, required this.name, required this.owed, required this.days, required this.overdue, this.overdueAmount, this.onTap});
   final String name;
   final int owed;
   final int? days;
   final bool overdue;
+  /// The late part of [owed]; when it is less than [owed] the row says how much is late.
+  final int? overdueAmount;
   final VoidCallback? onTap;
 
   @override
@@ -236,7 +238,8 @@ class CustomerRow extends StatelessWidget {
     final late = overdue && !settled;
     final stage = ageStage(days, late);
     final ink = overdueInk(context);
-    final sub = settled ? 'Paid up' : days == null ? 'No date' : late ? 'Overdue · ${daysLabel(days)}' : daysLabel(days);
+    final partial = late && overdueAmount != null && overdueAmount! > 0 && overdueAmount! < owed;
+    final sub = settled ? 'Paid up' : days == null ? 'No date' : partial ? 'Overdue ${fmt(overdueAmount!)} · ${daysLabel(days)}' : late ? 'Overdue · ${daysLabel(days)}' : daysLabel(days);
     final icon = settled ? Icons.check_circle_rounded : stageIcon(stage);
     final iconColor = settled ? b.t : stageColor(b, stage);
     return Semantics(

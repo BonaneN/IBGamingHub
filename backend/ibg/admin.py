@@ -7,6 +7,7 @@ import re
 from datetime import datetime, timezone
 
 from . import forecast as fc
+from . import report as report_mod
 from . import users as users_mod
 from .core import Api, Result, add_day, fail, is_ymd, kigali_today, ok
 
@@ -382,6 +383,8 @@ def handle(api: Api, body) -> Result:
             return api.add({**old[0], "id": body.get("newId")}, user)
         if action == "dashboard":
             return ok(**dashboard(api))
+        if action == "report":
+            return ok(**report_mod.build(api, body))
         if action == "entries":
             return ok(**entries_list(api, body))
         if action == "people":

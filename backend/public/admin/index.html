@@ -205,7 +205,7 @@ dialog::backdrop{background:rgba(3,5,12,.66);backdrop-filter:blur(6px);animation
   aside.side{display:none}
   .topbar{display:flex;position:sticky;top:0;z-index:40;align-items:center;gap:12px;padding:calc(10px + var(--sat)) 16px 10px;background:rgba(7,10,20,.78);backdrop-filter:blur(16px) saturate(1.4);border-bottom:1px solid var(--line)}
   .topbar .logo{width:34px;height:34px;border-radius:11px;font-size:13px}
-  .topbar b{font-size:16px;font-weight:700;letter-spacing:-.02em}.topbar .sp{flex:1}
+  .topbar b{font-size:16px;font-weight:700;letter-spacing:-.02em}.topbar .tsp{flex:1}
   main{padding:22px 16px calc(112px + var(--sab))}
   .bottom{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:50;padding:8px 8px calc(8px + var(--sab));background:rgba(9,13,26,.86);backdrop-filter:blur(20px) saturate(1.4);border-top:1px solid var(--line)}
   .bottom a,.bottom button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:52px;border:0;background:transparent;color:var(--dim);font-size:11.5px;font-weight:600;text-decoration:none;border-radius:14px;cursor:pointer;position:relative;transition:color var(--fast)}
@@ -242,16 +242,16 @@ dialog::backdrop{background:rgba(3,5,12,.66);backdrop-filter:blur(6px);animation
 .fc-next{display:inline-flex;align-items:center;gap:8px;margin-top:14px;padding:9px 14px;border-radius:12px;background:rgba(124,147,255,.1);border:1px solid rgba(124,147,255,.22);font-size:13.5px;font-weight:500;color:#c7d2ff}
 .fc-next svg{width:16px;height:16px;color:var(--accent)}
 .stepper{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:24px}
-.sp{position:relative;padding:0 10px 0 0}
-.sp .dot{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;background:var(--s2);color:var(--dim);border:1px solid var(--line2);position:relative;z-index:1}
-.sp::before{content:"";position:absolute;left:30px;right:0;top:14px;height:2px;background:var(--line2)}
-.sp:last-child::before{display:none}
-.sp.done::before{background:var(--pos)}
-.sp.done .dot{background:var(--pos);color:#04251a;border-color:transparent}
-.sp.now .dot{background:var(--accent);color:var(--on-accent);border-color:transparent;box-shadow:0 0 0 5px rgba(124,147,255,.2)}
-.sp b{display:block;margin-top:10px;font-size:13.5px;font-weight:600}.sp span.d{display:block;font-size:12.5px;color:var(--dim);margin-top:2px;line-height:1.4;padding-right:8px}
-.sp:not(.done):not(.now) b{color:var(--mute)}
-.sp .dot svg{width:15px;height:15px;stroke-width:3}
+.stp{position:relative;padding:0 10px 0 0}
+.stp .dot{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;background:var(--s2);color:var(--dim);border:1px solid var(--line2);position:relative;z-index:1}
+.stp::before{content:"";position:absolute;left:30px;right:0;top:14px;height:2px;background:var(--line2)}
+.stp:last-child::before{display:none}
+.stp.done::before{background:var(--pos)}
+.stp.done .dot{background:var(--pos);color:#04251a;border-color:transparent}
+.stp.now .dot{background:var(--accent);color:var(--on-accent);border-color:transparent;box-shadow:0 0 0 5px rgba(124,147,255,.2)}
+.stp b{display:block;margin-top:10px;font-size:13.5px;font-weight:600}.stp span.d{display:block;font-size:12.5px;color:var(--dim);margin-top:2px;line-height:1.4;padding-right:8px}
+.stp:not(.done):not(.now) b{color:var(--mute)}
+.stp .dot svg{width:15px;height:15px;stroke-width:3}
 .big{font-size:38px;font-weight:700;letter-spacing:-.045em;line-height:1.05}
 .mark{position:relative;margin:14px 0 10px;height:8px;border-radius:99px;background:rgba(148,163,184,.14)}
 .mark>i{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:linear-gradient(90deg,#6f86f5,#9db0ff);transition:width .8s var(--ease)}
@@ -288,13 +288,41 @@ dialog::backdrop{background:rgba(3,5,12,.66);backdrop-filter:blur(6px);animation
 @media (max-width:560px){.savebar{flex-direction:column;align-items:stretch;gap:12px}}
 .setrow{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0;border-bottom:1px solid var(--line)}.setrow:last-child{border:0;padding-bottom:0}.setrow:first-of-type{padding-top:0}
 .setrow .t b{display:block;font-weight:600}.setrow .t span{font-size:13.5px;color:var(--dim)}
-@media (max-width:1100px){.fc-hero{grid-template-columns:1fr;justify-items:start}.stepper{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:20px}.sp::before{display:none}}
-@media (max-width:760px){.ringw{width:124px;height:124px}.stepper{grid-template-columns:1fr;row-gap:0}.sp{display:grid;grid-template-columns:30px 1fr;gap:0 12px;padding:0 0 18px}.sp b{margin-top:4px}.sp .d{grid-column:2}.sp::before{display:block;left:14px;top:30px;bottom:0;right:auto;width:2px;height:auto}.sp:last-child{padding-bottom:0}.recur{grid-template-columns:1fr 1fr}.recur .in:first-child{grid-column:1/-1}.recur .btn{grid-column:1/-1}.big{font-size:32px}.amtbox .in{font-size:26px}.kinds button{min-height:66px;font-size:12px}.formfoot .btn{flex:1}#mCancel{display:none}}
+@media (max-width:1100px){.fc-hero{grid-template-columns:1fr;justify-items:start}.stepper{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:20px}.stp::before{display:none}}
+@media (max-width:760px){.ringw{width:124px;height:124px}.stepper{grid-template-columns:1fr;row-gap:0}.stp{display:grid;grid-template-columns:30px 1fr;gap:0 12px;padding:0 0 18px}.stp b{margin-top:4px}.stp .d{grid-column:2}.stp::before{display:block;left:14px;top:30px;bottom:0;right:auto;width:2px;height:auto}.stp:last-child{padding-bottom:0}.recur{grid-template-columns:1fr 1fr}.recur .in:first-child{grid-column:1/-1}.recur .btn{grid-column:1/-1}.big{font-size:32px}.amtbox .in{font-size:26px}.kinds button{min-height:66px;font-size:12px}.formfoot .btn{flex:1}#mCancel{display:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
 .col{min-width:0}
 h1:focus{outline:none}
 .tbl{display:block}
+
+/* ---- report */
+.rp-hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:center;padding:26px 28px;background:radial-gradient(520px 240px at 100% 0,rgba(124,147,255,.24),transparent 70%),linear-gradient(160deg,#18244a,#0f1830);border-color:rgba(124,147,255,.32)}
+.rp-hero.good{background:radial-gradient(520px 240px at 100% 0,rgba(52,211,153,.22),transparent 70%),linear-gradient(160deg,#10302c,#0d1c24);border-color:rgba(52,211,153,.32)}
+.rp-hero.watch{background:radial-gradient(520px 240px at 100% 0,rgba(251,191,36,.2),transparent 70%),linear-gradient(160deg,#2e2812,#17170f);border-color:rgba(251,191,36,.32)}
+.rp-hero.risk{background:radial-gradient(520px 240px at 100% 0,rgba(255,138,118,.24),transparent 70%),linear-gradient(160deg,#341a1a,#1a1012);border-color:rgba(255,138,118,.34)}
+.rp-hero h2{font-size:24px;letter-spacing:-.03em;line-height:1.2;margin:12px 0 6px}
+.rp-hero .net{font-size:44px;font-weight:700;letter-spacing:-.045em;line-height:1.05}
+.rp-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.rp-nav{display:inline-flex;align-items:center;gap:4px}
+.rp-nav b{min-width:150px;text-align:center;font-size:15px;letter-spacing:-.01em}
+.delta{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:600;padding:2px 8px;border-radius:99px}
+.delta.up{background:rgba(52,211,153,.13);color:var(--pos)}.delta.dn{background:rgba(255,138,118,.13);color:var(--neg)}
+.hl{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line);font-size:14.5px;line-height:1.45}.hl:last-child{border:0;padding-bottom:0}.hl:first-child{padding-top:0}
+.hl i{flex:none;width:10px;height:10px;border-radius:50%;margin-top:6px}
+.wk{display:grid;grid-template-columns:92px minmax(0,1fr) 84px;gap:12px;align-items:center;padding:7px 0;font-size:14px}
+.wk .bar{height:10px}.wk.top .bar i{background:linear-gradient(90deg,#7c93ff,#a5b4fc)}
+.stack{display:flex;height:14px;border-radius:99px;overflow:hidden;gap:3px;margin:14px 0 12px}.stack i{display:block;height:100%;border-radius:99px;min-width:4px}
+.rp-foot{margin-top:24px;text-align:center;color:var(--dim);font-size:12.5px}
+@media (max-width:760px){.rp-hero{grid-template-columns:1fr;padding:22px 20px;gap:16px}.rp-hero .net{font-size:36px}.rp-nav b{min-width:0;flex:1}.rp-bar{width:100%}.wk{grid-template-columns:72px minmax(0,1fr) 70px;gap:8px}}
+@media print{
+  :root{--bg:#fff;--s1:#fff;--s2:#f3f5fa;--s3:#e8ecf5;--line:#dfe3ee;--line2:#c9cfdd;--text:#101626;--mute:#434c66;--dim:#5b6480;--accent:#3a54d4;--pos:#0b7a48;--neg:#c63a25;--warn:#a16207;--exp:#7c3aed;--sh1:none;--sh2:none}
+  html{color-scheme:light}body{background:#fff}body::before,aside.side,.bottom,.topbar,.head-act,.rp-bar,.toast,.rp-noprint{display:none!important}
+  .shell{display:block}.card,.rp-hero{background:#fff!important;border:1px solid #dfe3ee!important;box-shadow:none!important;backdrop-filter:none!important;break-inside:avoid;animation:none!important;opacity:1!important;transform:none!important}
+  .rp-hero.good{border-color:#0b7a48!important}.rp-hero.watch{border-color:#a16207!important}.rp-hero.risk{border-color:#c63a25!important}
+  .grid{gap:12px}.g4,.g3{grid-template-columns:repeat(2,minmax(0,1fr))}.span2{grid-column:1/-1}
+  .cw svg text{fill:#434c66!important}main,#view{padding:0!important}
+}
 </style>
 </head>
 <body>
@@ -322,7 +350,7 @@ h1:focus{outline:none}
   <div class="col">
     <header class="topbar">
       <a class="btn ghost icon sm" href="/" aria-label="Back to app" id="backM"></a>
-      <div class="logo">IB</div><b>Admin</b><span class="sp"></span>
+      <div class="logo">IB</div><b>Admin</b><span class="tsp"></span>
       <button class="btn ghost icon sm" id="out2" aria-label="Sign out"></button>
     </header>
     <main id="main"><div id="view" tabindex="-1"></div></main>
@@ -356,6 +384,7 @@ const ICONS = {
   activity: '<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
   entries: '<path d="M4 4h16v17l-3-2-2.5 2L12 19l-2.5 2L7 19l-3 2z"/><path d="M8 9h8M8 13h5"/>',
   people: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+  report: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 17v-3M12 17v-6M15 17v-4"/>',
   forecast: '<path d="m22 7-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/>',
   team: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',
   settings: '<path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/>',
@@ -386,8 +415,8 @@ const ICONS = {
   lock: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
 };
 const I = (n, cls = '') => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] || ''}</svg>`;
-const ROUTES = [['overview', 'Overview', 'Books'], ['activity', 'Activity', 'Books'], ['entries', 'Entries', 'Books'], ['people', 'Customers', 'Books'], ['forecast', 'Forecast', 'Insights'], ['team', 'Team', 'Admin'], ['settings', 'Settings', 'Admin']];
-const TABS = ['overview', 'activity', 'entries', 'forecast'];
+const ROUTES = [['overview', 'Overview', 'Books'], ['activity', 'Activity', 'Books'], ['entries', 'Entries', 'Books'], ['people', 'Customers', 'Books'], ['report', 'Report', 'Insights'], ['forecast', 'Forecast', 'Insights'], ['team', 'Team', 'Admin'], ['settings', 'Settings', 'Admin']];
+const TABS = ['overview', 'report', 'entries', 'forecast'];
 
 let token = sessionStorage.getItem('ibg_admin_token');
 const hashTok = location.hash.match(/[#&]t=([^&]+)/);
@@ -485,12 +514,12 @@ function areaChart(rows) {
   return chartShell('c-area', W, H, s, `Income and expenses over the last ${n} days. Income total ${n0(ti)}, expenses total ${n0(te)}.`, rows.map((_, i) => x(i)),
     (i) => `<b>${day(rows[i].date)}</b><span class="d" style="background:#7c93ff"></span>Income ${n0(rows[i].income)}<br><span class="d" style="background:#c084fc"></span>Expenses ${n0(rows[i].expenses)}`);
 }
-function donut(items) {
+function donut(items, when = 'this month') {
   const total = items.reduce((a, c) => a + c.amount, 0);
-  if (!total) return empty('expense', 'No expenses this month', 'They will show up here as soon as one is entered.');
+  if (!total) return empty('expense', 'No expenses ' + when, 'They will show up here as soon as one is entered.');
   let acc = 0; const R = 56, C = 2 * Math.PI * R;
   const arcs = items.map((c, i) => { const len = (c.amount / total) * C; const a = `<circle r="${R}" cx="72" cy="72" fill="none" stroke="${PAL[i % PAL.length]}" stroke-width="16" stroke-dasharray="${Math.max(0, len - 2)} ${C - Math.max(0, len - 2)}" stroke-dashoffset="${-acc}" transform="rotate(-90 72 72)"><title>${esc(c.name)}: ${n0(c.amount)}</title></circle>`; acc += len; return a; }).join('');
-  return `<div class="row wrap" style="gap:24px;align-items:center"><svg width="148" height="148" viewBox="0 0 144 144" role="img" aria-label="Expenses this month by category, total ${n0(total)}"><circle r="${R}" cx="72" cy="72" fill="none" stroke="rgba(148,163,184,.12)" stroke-width="16"/>${arcs}<text x="72" y="70" text-anchor="middle" style="fill:#f1f5ff;font-size:19px;font-weight:700;letter-spacing:-.03em">${short(total)}</text><text x="72" y="88" text-anchor="middle" style="fill:#7a88aa;font-size:11px">spent</text></svg>
+  return `<div class="row wrap" style="gap:24px;align-items:center"><svg width="148" height="148" viewBox="0 0 144 144" role="img" aria-label="Expenses ${when} by category, total ${n0(total)}"><circle r="${R}" cx="72" cy="72" fill="none" stroke="rgba(148,163,184,.12)" stroke-width="16"/>${arcs}<text x="72" y="70" text-anchor="middle" style="fill:#f1f5ff;font-size:19px;font-weight:700;letter-spacing:-.03em">${short(total)}</text><text x="72" y="88" text-anchor="middle" style="fill:#7a88aa;font-size:11px">spent</text></svg>
     <div class="grow" style="min-width:160px">${items.slice(0, 6).map((c, i) => `<div class="row sp small" style="padding:6px 0"><span class="row" style="gap:10px;min-width:0"><i style="width:10px;height:10px;border-radius:3px;flex:none;background:${PAL[i % PAL.length]}"></i><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(c.name)}</span></span><span class="num"><b>${n0(c.amount)}</b> <span class="dim">${Math.round((c.amount / total) * 100)}%</span></span></div>`).join('')}</div></div>`;
 }
 function countUp(el, to) {
@@ -719,12 +748,12 @@ V.team.after = () => document.querySelectorAll('button[data-inv]').forEach((b) =
 V.settings = async () => {
   const r = await post({ action: 'settings' });
   if (!r.ok) return notice(r.error);
-  window._cats = [...r.categories];
+  window._cats = [...r.categories]; window._over = r.overdueDays;
   return head('Settings', 'The rules of your books') + `<div class="grid g2">
     <div class="card"><div class="ch"><h2>Business</h2></div><label class="f" for="sName">Name shown in the app</label><input class="in" id="sName" maxlength="40" value="${esc(r.center)}">
       <label class="f" for="sOpen">Opening cash (RWF)</label><input class="in num" id="sOpen" inputmode="numeric" value="${n0(r.opening)}">
       <label class="f" for="sStart">Books start on</label><input class="in" type="date" id="sStart" value="${r.start}">
-      <label class="f" for="sOver">A loan is overdue after (days)</label><input class="in" id="sOver" inputmode="numeric" value="${r.overdueDays}"></div>
+      <span class="f">When a loan is overdue</span><p class="small mute" style="margin-top:2px">Each loan is due by the end of the month it was taken. From the 1st of the next month, what is still unpaid is overdue. This rule is fixed.</p></div>
     <div class="card"><div class="ch"><h2>Expense categories</h2></div><div class="cats" id="cats"></div><div class="row"><input class="in" id="newCat" maxlength="30" placeholder="New category" aria-label="New category"><button class="btn" id="addCat">${I('add')}Add</button></div>
       <p class="help">Removing a category does not touch old entries. It just stops being offered.</p></div>
     <div class="card"><div class="ch"><h2>Email alerts</h2>${r.mail.configured ? `<span class="pill pos">${I('check')}Set up</span>` : `<span class="pill warn">${I('alert')}Not set up</span>`}</div>
@@ -735,10 +764,10 @@ V.settings = async () => {
     <div class="savebar span2" id="savebar"><div class="grow"><b id="saveTitle">All saved</b><span class="small dim" id="saveSub">Changes apply to both phones within a minute and are written to the activity log.</span><div class="err" id="sErr" role="alert"></div></div><button class="btn primary" id="sSave" disabled>Save settings</button></div></div>`;
 };
 V.settings.after = () => {
-  const snap = () => JSON.stringify([$('sName').value, $('sOpen').value, $('sStart').value, $('sOver').value, window._cats]);
+  const snap = () => JSON.stringify([$('sName').value, $('sOpen').value, $('sStart').value, window._cats]);
   let base = snap();
   const mark = () => { const d = snap() !== base; $('savebar').classList.toggle('dirty', d); $('sSave').disabled = !d; $('saveTitle').textContent = d ? 'Unsaved changes' : 'All saved'; };
-  ['sName', 'sOpen', 'sStart', 'sOver'].forEach((id) => $(id).addEventListener('input', mark));
+  ['sName', 'sOpen', 'sStart'].forEach((id) => $(id).addEventListener('input', mark));
   const paint = () => { mark(); $('cats').innerHTML = window._cats.length ? window._cats.map((c, i) => `<span>${esc(c)}<button data-i="${i}" aria-label="Remove ${esc(c)}">${I('x')}</button></span>`).join('') : '<span class="dim small" style="border:0;background:none">No categories yet.</span>'; document.querySelectorAll('#cats button').forEach((b) => b.onclick = () => { window._cats.splice(+b.dataset.i, 1); paint(); }); };
   paint();
   const add = () => { const v = $('newCat').value.trim(); if (v && !window._cats.some((c) => c.toLowerCase() === v.toLowerCase())) window._cats.push(v); $('newCat').value = ''; paint(); };
@@ -753,13 +782,91 @@ V.settings.after = () => {
   };
   $('sSave').onclick = async () => {
     busy($('sSave'), true, 'Saving');
-    const r = await post({ action: 'settings_save', center: $('sName').value, opening: parseInt($('sOpen').value.replace(/\D/g, ''), 10) || 0, start: $('sStart').value, overdueDays: parseInt($('sOver').value, 10) || 0, categories: window._cats });
+    const r = await post({ action: 'settings_save', center: $('sName').value, opening: parseInt($('sOpen').value.replace(/\D/g, ''), 10) || 0, start: $('sStart').value, overdueDays: window._over, categories: window._cats });
     busy($('sSave'), false);
     if (!r.ok) { $('sErr').textContent = r.error; return; }
     $('sErr').textContent = ''; base = snap(); mark(); toast('Settings saved.');
   };
 };
 async function exportCsv() { const r = await post({ action: 'export' }); if (r.ok) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([r.csv], { type: 'text/csv' })); a.download = 'ib-hub-data.csv'; a.click(); toast('Download started.'); } else toast(r.error || 'Could not export.', true); }
+
+// ---- report: how the business is performing, one month or one year at a time
+const rp = { scope: 'month', key: '' };
+const MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+function barsChart(rows, lab, tipLab) {
+  const W = 760, H = 240, L = 46, B = 28, T = 10, n = rows.length, step = (W - L - 8) / n;
+  const max = Math.max(1, ...rows.map((r) => Math.max(r.income, r.expenses))) * 1.12;
+  const y = (v) => T + (H - T - B) * (1 - v / max), x = (i) => L + step * i + step / 2;
+  const bw = Math.max(2.5, Math.min(18, step * .34));
+  let s = grid(W, H, L, T, B, max, short);
+  const every = Math.ceil(n / 12);
+  rows.forEach((r, i) => {
+    if (r.income) s += `<rect x="${x(i) - bw - 1}" y="${y(r.income)}" width="${bw}" height="${H - B - y(r.income)}" rx="2.5" fill="#7c93ff"/>`;
+    if (r.expenses) s += `<rect x="${x(i) + 1}" y="${y(r.expenses)}" width="${bw}" height="${H - B - y(r.expenses)}" rx="2.5" fill="#c084fc" opacity=".8"/>`;
+    if (i % every === 0 || i === n - 1) s += `<text x="${x(i)}" y="${H - 8}" text-anchor="middle">${lab(r)}</text>`;
+  });
+  const ti = rows.reduce((a, r) => a + r.income, 0), te = rows.reduce((a, r) => a + r.expenses, 0);
+  return chartShell('c-rp', W, H, s, `Income and expenses by ${rp.scope === 'year' ? 'month' : 'day'}. Income total ${n0(ti)}, expenses total ${n0(te)}.`, rows.map((_, i) => x(i)),
+    (i) => `<b>${tipLab(rows[i])}</b><span class="d" style="background:#7c93ff"></span>Income ${n0(rows[i].income)}<br><span class="d" style="background:#c084fc"></span>Expenses ${n0(rows[i].expenses)}`);
+}
+const delta = (c) => c == null ? '' : `<span class="delta ${c >= 0 ? 'up' : 'dn'}">${c >= 0 ? '▲' : '▼'} ${Math.abs(c)}%</span>`;
+
+V.report = async () => {
+  const r = await post({ action: 'report', scope: rp.scope, key: rp.key || undefined });
+  if (!r.ok) return notice(r.error || 'Could not build the report.');
+  rp.key = r.key; $('center').textContent = r.center;
+  const t = r.totals, pv = r.prev, d = r.debt, b = d.buckets;
+  const sub = r.partial ? `${r.scope === 'year' ? 'Year' : 'Month'} so far, up to ${day(r.to)}` : `The whole ${r.scope}`;
+  const bar = `<div class="rp-bar" style="margin-bottom:18px">
+    <div class="seg" role="group" aria-label="Period"><button id="rpM" aria-pressed="${r.scope === 'month'}">Month</button><button id="rpY" aria-pressed="${r.scope === 'year'}">Year</button></div>
+    <div class="rp-nav"><button class="btn ghost icon sm" id="rpP" aria-label="Previous ${r.scope}">${I('back')}</button><b>${esc(r.label)}</b><button class="btn ghost icon sm" id="rpN" aria-label="Next ${r.scope}" ${r.canNext ? '' : 'disabled'} style="transform:scaleX(-1)">${I('back')}</button></div>
+    <span class="grow"></span>${btn('rpPrint', 'download', 'Save as PDF', 'sm')}</div>`;
+  const verdict = { good: ['pos', 'check', 'On track'], watch: ['warn', 'alert', 'Needs attention'], risk: ['neg', 'alert', 'Losing money'] }[r.status];
+  const hero = `<div class="card rp-hero ${r.status}"><div><span class="pill ${verdict[0]}">${I(verdict[1])}${verdict[2]}</span><h2>${esc(r.headline)}</h2><p class="mute small">${esc(r.label)} · ${sub}${r.missingDays ? ` · income missing for ${r.missingDays} day${r.missingDays === 1 ? '' : 's'}` : ''}</p></div>
+    <div><div class="small mute">Net cash ${r.partial ? 'so far' : 'for the period'}</div><div class="net num ${t.net >= 0 ? 'pos' : 'neg'}">${t.net >= 0 ? '+' : '−'}${n0(Math.abs(t.net))}<small class="mute" style="font-size:15px;font-weight:600;letter-spacing:0"> RWF</small></div>
+    <div class="small mute" style="margin-top:6px">${pv ? `${r.change.net != null ? delta(r.change.net) + ' ' : ''}Before: <b class="num" style="color:var(--text)">${pv.net >= 0 ? '+' : '−'}${n0(Math.abs(pv.net))}</b>` : 'Income + collected − loans − expenses'}</div></div></div>`;
+  const kpi = (ic, l, v, s, c = '') => `<div class="card kpi"><div class="l">${I(ic)}${l}</div><div class="v num ${c}">${v}</div><div class="s">${s}</div></div>`;
+  const kpis = `<div class="grid g4 two" style="margin-top:16px">
+    ${kpi('income', 'Income', n0(t.income), pv ? `${delta(r.change.income)} vs before` : 'no earlier period to compare')}
+    ${kpi('expense', 'Expenses', n0(t.expenses), pv ? `${delta(r.change.expenses == null ? null : -r.change.expenses)} vs before` : n0(r.avgDay) + ' avg income/day')}
+    ${kpi('wallet', 'Cash in hand', n0(r.cash.end), `from ${n0(r.cash.start)} at the start`)}
+    ${kpi('people', 'Customers owe', n0(d.owed), d.late ? `<b class="neg">${n0(d.late)}</b> overdue` : 'nothing overdue', '')}</div>`;
+  const lab = r.scope === 'year' ? (x) => MON[+x.d.slice(5) - 1].slice(0, 3) : (x) => +x.d.slice(8);
+  const tipLab = r.scope === 'year' ? (x) => MON[+x.d.slice(5) - 1] + ' ' + x.d.slice(0, 4) : (x) => day(x.d);
+  const trend = `<div class="card" style="margin-top:16px"><div class="ch"><h2>Income and expenses</h2><div class="legend"><span><i style="background:#7c93ff"></i>Income</span><span><i style="background:#c084fc"></i>Expenses</span></div></div>${r.trend.some((x) => x.income || x.expenses) ? barsChart(r.trend, lab, tipLab) : empty('inbox', 'Nothing entered yet', 'Entries for this period will show up here.')}
+    <table class="sr"><caption>Income and expenses</caption><tr><th>Period</th><th>Income</th><th>Expenses</th></tr>${r.trend.map((x) => `<tr><td>${x.d}</td><td>${x.income}</td><td>${x.expenses}</td></tr>`).join('')}</table></div>`;
+  const hl = r.insights.length ? r.insights.map((i) => `<div class="hl"><i style="background:${{ good: 'var(--pos)', warn: 'var(--warn)', bad: 'var(--neg)', info: 'var(--accent)' }[i.tone]}"></i><span>${esc(i.text)}</span></div>`).join('') : empty('spark', 'Not enough yet', 'Highlights appear once there are a few days of entries.');
+  const top = Math.max(1, ...r.weekdays.map((w) => w.avg)), topI = r.weekdays.findIndex((w) => w.avg === top && w.avg > 0);
+  const wk = r.weekdays.some((w) => w.avg) ? r.weekdays.map((w, i) => `<div class="wk ${i === topI ? 'top' : ''}"><span ${i === topI ? 'style="font-weight:600"' : 'class="mute"'}>${w.day}</span><div class="bar"><i style="width:${(w.avg / top) * 100}%"></i></div><span class="num small" style="text-align:right">${w.avg ? n0(w.avg) : '–'}</span></div>`).join('') : empty('clock', 'No pattern yet', 'Needs income entered on a few days.');
+  const credit = `<div class="kv"><span class="mute">Given on credit</span><b class="num neg">${n0(t.loans)}</b></div><div class="kv"><span class="mute">Paid back</span><b class="num pos">${n0(t.collected)}</b></div>
+    <div class="kv"><span class="mute">Share of income on credit</span><b class="num">${r.creditShare == null ? '–' : r.creditShare + '%'}</b></div>
+    <div class="kv" style="border:0;padding-bottom:8px"><span class="mute">Paid back out of everything owed</span><b class="num">${r.recovery == null ? '–' : r.recovery + '%'}</b></div><div class="bar" role="img" aria-label="Collection rate ${r.recovery || 0} percent"><i style="width:${r.recovery || 0}%;background:var(--pos)"></i></div>`;
+  const tb = b.onTime + b.late1 + b.late2, seg = (v, c) => v ? `<i style="width:${(v / tb) * 100}%;background:${c}"></i>` : '';
+  const ageing = d.owed ? `<div class="stack" role="img" aria-label="On time ${n0(b.onTime)}, one month late ${n0(b.late1)}, two or more months late ${n0(b.late2)}">${seg(b.onTime, '#34d399')}${seg(b.late1, '#fbbf24')}${seg(b.late2, '#ff8a76')}</div>
+    <div class="legend"><span><i style="background:#34d399"></i>On time <b class="num" style="color:var(--text)">${n0(b.onTime)}</b></span><span><i style="background:#fbbf24"></i>1 month late <b class="num" style="color:var(--text)">${n0(b.late1)}</b></span><span><i style="background:#ff8a76"></i>2+ months late <b class="num" style="color:var(--text)">${n0(b.late2)}</b></span></div>
+    <div class="list" style="margin-top:16px">${d.people.map((p) => `<div class="li"><div class="av">${esc(p.name[0])}</div><div class="grow"><div class="row sp"><b>${esc(p.name)}</b><span class="num">${n0(p.owed)}</span></div><div class="small ${p.late ? 'neg' : 'dim'}">${p.late ? `${n0(p.late)} overdue` : 'On time'}${p.since ? ` · oldest loan ${day(p.since)}` : ''}</div></div></div>`).join('')}</div>
+    <p class="help">Each loan is due by the end of the month it was taken. Payments clear a customer's oldest loan first.</p>` : empty('check', 'Nobody owes anything', 'Every credit has been settled.');
+  const borrowers = r.borrowers.length ? `<div class="list">${r.borrowers.map((p) => `<div class="li"><div class="av">${esc(p.name[0])}</div><div class="grow"><div class="row sp"><b>${esc(p.name)}</b><span class="num">${n0(p.lent)}</span></div><div class="small dim">paid back ${n0(p.paid)} · owes ${n0(p.owed)} now</div></div></div>`).join('')}</div>` : empty('people', 'No credit given', 'Loans given in this period will be listed here.');
+  return head('Business report', `${esc(r.center)} · how the business is performing`) + bar + hero + kpis + trend + `
+  <div class="grid g3" style="margin-top:16px">
+    <div class="card span2"><div class="ch"><h2>Highlights</h2></div>${hl}</div>
+    <div class="card"><div class="ch"><h2>Credit</h2></div>${credit}</div>
+  </div>
+  <div class="grid g3" style="margin-top:16px">
+    <div class="card"><div class="ch"><h2>Best days of the week</h2><span class="small dim">average income</span></div>${wk}${r.best ? `<div class="kv small" style="margin-top:8px"><span class="mute">Best day</span><span class="num"><b>${day(r.best.date)}</b> · ${n0(r.best.income)}</span></div>` : ''}${r.worst ? `<div class="kv small"><span class="mute">Slowest day</span><span class="num"><b>${day(r.worst.date)}</b> · ${n0(r.worst.income)}</span></div>` : ''}</div>
+    <div class="card"><div class="ch"><h2>Where the money went</h2></div>${donut(r.expenseBy, r.scope === 'year' ? 'this year' : 'this month')}</div>
+    <div class="card"><div class="ch"><h2>Biggest borrowers</h2><span class="small dim">in this period</span></div>${borrowers}</div>
+  </div>
+  <div class="card" style="margin-top:16px"><div class="ch"><h2>Who owes and how late</h2>${d.late ? `<span class="pill neg">${I('alert')}${d.lateCount} overdue</span>` : `<span class="pill pos">${I('check')}Nothing overdue</span>`}</div>${ageing}</div>
+  <p class="rp-foot">${esc(r.center)} · report for ${esc(r.label)} · made ${new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Africa/Kigali' })}</p>`;
+};
+V.report.after = () => {
+  const go = (patch) => { Object.assign(rp, patch); render(true); };
+  $('rpM').onclick = () => go({ scope: 'month', key: '' }); $('rpY').onclick = () => go({ scope: 'year', key: '' });
+  const shift = (n) => rp.scope === 'year' ? String(+rp.key + n) : (() => { const k = (+rp.key.slice(0, 4)) * 12 + (+rp.key.slice(5)) - 1 + n; return `${Math.floor(k / 12)}-${String((k % 12) + 1).padStart(2, '0')}`; })();
+  $('rpP').onclick = () => go({ key: shift(-1) }); if (!$('rpN').disabled) $('rpN').onclick = () => go({ key: shift(1) });
+  $('rpPrint').onclick = () => window.print();
+};
 
 // ---- forecast: where the predictions run, how they are doing and how they improve
 let fcTab = 'back', fcData = null;
@@ -809,7 +916,7 @@ V.forecast = async () => {
   return head('Forecast', 'The model learns from your daily income and checks itself against what really happened', btn('exp', 'download', 'Export data') + btn('train', 'spark', 'Train now', 'primary')) + `
   <div class="card fc-hero"><div class="ringw" role="img" aria-label="${days} days of income data collected"><svg viewBox="0 0 150 150"><circle cx="75" cy="75" r="62" fill="none" stroke="rgba(148,163,184,.14)" stroke-width="12"/><circle cx="75" cy="75" r="62" fill="none" stroke="${ready ? '#34d399' : '#7c93ff'}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - prog)}" style="transition:stroke-dashoffset 1s var(--ease)"/></svg><div class="rc"><b class="num">${days}</b><span>days of data</span></div></div>
     <div class="fc-main"><span class="pill ${ready ? 'pos' : 'acc'}">Stage ${at + 1} of 4</span><h2>${titles[at]}</h2><p>${esc(d.message)}</p><div class="fc-next">${I(ready ? 'clock' : 'arrow')}<span>${nextLine}</span></div></div>
-    <div class="stepper" style="grid-column:1/-1" role="list">${steps.map(([t, x], i) => `<div class="sp ${i < at || ready ? 'done' : i === at ? 'now' : ''}" role="listitem"><div class="dot">${i < at || ready ? I('check') : i + 1}</div><b>${t}</b><span class="d">${x}</span></div>`).join('')}</div></div>
+    <div class="stepper" style="grid-column:1/-1" role="list">${steps.map(([t, x], i) => `<div class="stp ${i < at || ready ? 'done' : i === at ? 'now' : ''}" role="listitem"><div class="dot">${i < at || ready ? I('check') : i + 1}</div><b>${t}</b><span class="d">${x}</span></div>`).join('')}</div></div>
   <div class="grid g3" style="margin-top:16px">
     <div class="card"><div class="ch"><h2>Data collected</h2></div><div class="big num">${days}<small class="mute" style="font-size:15px;font-weight:600;letter-spacing:0"> / ${need} days</small></div><div class="bar" style="margin:16px 0 10px"><i style="width:${Math.min(100, (days / need) * 100)}%"></i></div>
       <div class="small mute">${d.data.entries} entries${d.data.firstDay ? `, ${d.data.firstDay} to ${d.data.lastDay}` : ''}.</div></div>

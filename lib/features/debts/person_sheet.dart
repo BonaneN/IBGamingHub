@@ -11,6 +11,7 @@ import '../../core/widgets/debt_widgets.dart';
 import '../../core/widgets/game.dart';
 import '../../core/widgets/shapes.dart';
 import '../../data/repositories/ledger_repository.dart';
+import '../../domain/ledger.dart';
 import '../../domain/models.dart';
 import '../../providers.dart';
 import '../add/entry_sheet.dart';
@@ -19,10 +20,11 @@ void showPersonSheet(BuildContext context, String name) => showAppSheet(context,
 
 /// One line of the history: a loan still unpaid ('o') or a payment received ('t').
 class _Event {
-  const _Event(this.kind, this.date, this.amount, {this.remaining});
+  const _Event(this.kind, this.date, this.amount, {this.remaining, this.late = false});
   final String kind, date;
   final int amount;
   final int? remaining;
+  final bool late; // an unpaid loan whose month has ended
 }
 
 class PersonSheet extends ConsumerStatefulWidget {
@@ -77,7 +79,7 @@ class _PersonSheetState extends ConsumerState<PersonSheet> {
     final pct = v.lent > 0 ? (v.paid / v.lent).clamp(0.0, 1.0) : 0.0;
 
     final events = <_Event>[
-      for (final o in d.open) _Event('o', o.date, o.amount, remaining: o.remaining),
+      for (final o in d.open) _Event('o', o.date, o.amount, remaining: o.remaining, late: isOverdue(o.date, todayYmd())),
       for (final p in d.payments.take(6)) _Event('t', p.date, p.amount),
     ]..sort((a, c) => a.date.isEmpty != c.date.isEmpty ? (a.date.isEmpty ? 1 : -1) : c.date.compareTo(a.date));
 
@@ -121,7 +123,7 @@ class _PersonSheetState extends ConsumerState<PersonSheet> {
                     child: Row(mainAxisSize: MainAxisSize.min, children: [
                       Icon(stageIcon(stage), size: 17, color: late ? ink : stageColor(b, stage)),
                       const SizedBox(width: 6),
-                      Flexible(child: Text(late ? 'Overdue · ${v.days} ${v.days == 1 ? 'day' : 'days'}' : v.days == 0 ? 'Oldest debt is from today' : 'Oldest debt ${daysLabel(v.days)}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: late ? ink : b.ink, fontWeight: FontWeight.w700, fontSize: 13.5))),
+                      Flexible(child: Text(late ? (v.overdueAmount < v.owed ? '${fmt(v.overdueAmount)} overdue · ${v.days} ${v.days == 1 ? 'day' : 'days'}' : 'Overdue · ${v.days} ${v.days == 1 ? 'day' : 'days'}') : v.days == 0 ? 'Oldest debt is from today' : 'Oldest debt ${daysLabel(v.days)}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: late ? ink : b.ink, fontWeight: FontWeight.w700, fontSize: 13.5))),
                     ]),
                   )
                 else if (!owes)
@@ -274,7 +276,8 @@ class _EventRow extends StatelessWidget {
     final b = context.brand;
     final loan = e.kind == 'o';
     final part = loan && (e.remaining ?? e.amount) < e.amount;
-    final what = loan ? (part ? 'Loan, part paid' : 'Loan') : 'Payment';
+    final due = loan && e.date.isNotEmpty ? dueDateOf(e.date) : null;
+    final what = loan ? (e.late ? (part ? 'Part paid · overdue' : 'Overdue') : due == null ? (part ? 'Loan, part paid' : 'Loan') : 'Due ${dayLabel(due)}${part ? ' · part paid' : ''}') : 'Payment';
     return IntrinsicHeight(
       child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         SizedBox(
@@ -291,7 +294,7 @@ class _EventRow extends StatelessWidget {
             child: Row(children: [
               Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(e.date.isEmpty ? 'No date' : dayLabel(e.date, year: true), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15.5)),
-                Text(ago.isEmpty ? what : '$what · $ago', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: b.muted, fontSize: 13.5)),
+                Text(ago.isEmpty ? what : '$what · $ago', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: e.late ? overdueInk(context) : b.muted, fontSize: 13.5, fontWeight: e.late ? FontWeight.w700 : FontWeight.w500)),
               ])),
               const SizedBox(width: 8),
               if (loan)

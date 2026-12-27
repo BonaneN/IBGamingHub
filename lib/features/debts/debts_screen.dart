@@ -48,14 +48,16 @@ class _DebtsScreenState extends ConsumerState<DebtsScreen> {
     final owing = people.where((p) => p.owed > 0).toList();
     final total = owing.fold<int>(0, (a, p) => a + p.owed);
     final over = owing.where((p) => p.overdue).toList();
-    final buckets = ageBuckets(owing.map((p) => (owed: p.owed, days: p.days, overdue: p.overdue)));
+    final buckets = ageBuckets(owing.map((p) => (owed: p.owed, days: p.days, overdue: p.overdue, overdueAmount: p.overdueAmount)));
 
     final query = q.trim().toLowerCase();
     final list = people.where((p) {
       if (query.isNotEmpty && !p.name.toLowerCase().contains(query)) return false;
       return switch (filter) { _Filter.owing => p.owed > 0, _Filter.overdue => p.overdue && p.owed > 0, _Filter.all => true };
     }).toList()
-      ..sort((a, b) => compareDebtors((name: a.name, owed: a.owed, overdue: a.overdue), (name: b.name, owed: b.owed, overdue: b.overdue)));
+      ..sort((a, b) => filter == _Filter.overdue && a.overdueAmount != b.overdueAmount
+          ? b.overdueAmount.compareTo(a.overdueAmount)
+          : compareDebtors((name: a.name, owed: a.owed, overdue: a.overdue), (name: b.name, owed: b.owed, overdue: b.overdue)));
 
     return TabPage(tab: 3, children: [
       ScreenHeader(title: 'Debts', action: _AddPerson(onTap: () => showNewPersonSheet(context, ref))),
@@ -87,7 +89,7 @@ class _DebtsScreenState extends ConsumerState<DebtsScreen> {
               padding: EdgeInsets.only(bottom: i == list.length - 1 ? 0 : 10),
               child: Entrance(
                 delay: Duration(milliseconds: 35 * i.clamp(0, 8)), dy: 14,
-                child: CustomerRow(name: p.name, owed: p.owed, days: p.days, overdue: p.overdue, onTap: () => showPersonSheet(context, p.name)),
+                child: CustomerRow(name: p.name, owed: p.owed, days: p.days, overdue: p.overdue, overdueAmount: p.overdueAmount, onTap: () => showPersonSheet(context, p.name)),
               ),
             ),
         ]),
@@ -144,7 +146,7 @@ class _Hero extends StatelessWidget {
               else
                 Wrap(spacing: 10, runSpacing: 0, crossAxisAlignment: WrapCrossAlignment.center, children: [
                   Text('$owingCount ${owingCount == 1 ? 'customer' : 'customers'}', style: TextStyle(color: b.muted, fontWeight: FontWeight.w600, fontSize: 14.5)),
-                  if (over.isNotEmpty) OverdueChip(count: over.length, amount: over.fold(0, (a, p) => a + p.owed), onTap: onOverdue),
+                  if (over.isNotEmpty) OverdueChip(count: over.length, amount: over.fold(0, (a, p) => a + p.overdueAmount), onTap: onOverdue),
                 ]),
               if (!allClear) ...[
                 const SizedBox(height: 8),

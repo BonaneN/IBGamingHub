@@ -23,11 +23,13 @@ class Totals {
 }
 
 class Owing {
-  const Owing(this.name, this.owed, this.days, this.overdue);
+  const Owing(this.name, this.owed, this.days, this.overdue, [int? overdueAmount]) : overdueAmount = overdueAmount ?? (overdue ? owed : 0);
   final String name;
   final int owed;
   final int? days;
   final bool overdue;
+  /// The part of [owed] that comes from loans of earlier months.
+  final int overdueAmount;
 }
 
 class Report {
@@ -110,7 +112,8 @@ Report summarize(LedgerData d, {required String from, required String to, String
   final owing = st.values.where((p) => p.owed > 0).toList()..sort((a, b) => b.owed.compareTo(a.owed));
   final owingList = owing.map((p) {
     final age = ageOf(p.oldest, to);
-    return Owing(p.name, p.owed, age, isOverdue(p.oldest, to));
+    final od = p.overdueAmount(to);
+    return Owing(p.name, p.owed, age, od > 0, od);
   }).toList();
 
   Totals? prev;

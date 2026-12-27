@@ -214,7 +214,7 @@ class _OverdueRule extends StatelessWidget {
         const SizedBox(width: 12),
         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text('Overdue', style: context.text.titleMedium),
-          Text('A loan from an earlier month that is still unpaid', style: TextStyle(color: b.muted, fontSize: 13.5, height: 1.3)),
+          Text('Each loan is due by the end of the month it was taken. After that, what is still unpaid is overdue.', style: TextStyle(color: b.muted, fontSize: 13.5, height: 1.3)),
         ])),
       ]),
     );

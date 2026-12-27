@@ -26,11 +26,14 @@ class AddResult {
 }
 
 class PersonView {
-  const PersonView({required this.person, required this.owed, required this.lent, required this.paid, this.days, this.overdue = false});
+  const PersonView({required this.person, required this.owed, required this.lent, required this.paid, this.days, this.overdue = false, int? overdueAmount})
+      : overdueAmount = overdueAmount ?? (overdue ? owed : 0);
   final Person person;
   final int owed, lent, paid;
   final int? days;
   final bool overdue;
+  /// The part of [owed] that comes from loans of earlier months.
+  final int overdueAmount;
   String get name => person.name;
 }
 
@@ -176,7 +179,8 @@ class LedgerRepository {
           final x = st[p.name.toLowerCase()];
           final owed = x?.owed ?? 0;
           final age = owed > 0 ? ageOf(x?.oldest, today) : null;
-          return PersonView(person: p, owed: owed, lent: sumFor(d.debts, p.name), paid: sumFor(d.pays, p.name), days: age, overdue: owed > 0 && isOverdue(x?.oldest, today));
+          final od = owed > 0 ? (x?.overdueAmount(today) ?? 0) : 0;
+          return PersonView(person: p, owed: owed, lent: sumFor(d.debts, p.name), paid: sumFor(d.pays, p.name), days: age, overdue: od > 0, overdueAmount: od);
         }()
     ]..sort((a, b) => b.owed != a.owed ? b.owed.compareTo(a.owed) : a.name.toLowerCase().compareTo(b.name.toLowerCase()));
     return out;

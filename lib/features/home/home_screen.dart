@@ -128,7 +128,7 @@ class _WhoOwes extends StatelessWidget {
     final b = context.brand;
     final sorted = [...owing]..sort((x, y) => compareDebtors((name: x.name, owed: x.owed, overdue: x.overdue), (name: y.name, owed: y.owed, overdue: y.overdue)));
     final late = owing.where((o) => o.overdue).toList();
-    final buckets = ageBuckets(owing.map((o) => (owed: o.owed, days: o.days, overdue: o.overdue)));
+    final buckets = ageBuckets(owing.map((o) => (owed: o.owed, days: o.days, overdue: o.overdue, overdueAmount: o.overdueAmount)));
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       SectionHead('Who owes us', trailing: LinkButton('See all', onTap: onSeeAll)),
       if (owing.isEmpty)
@@ -137,7 +137,7 @@ class _WhoOwes extends StatelessWidget {
         AgeingBar(buckets: buckets, compact: true),
         const SizedBox(height: 8),
         if (late.isNotEmpty)
-          OverdueChip(count: late.length, amount: late.fold(0, (a, o) => a + o.owed), onTap: onSeeAll)
+          OverdueChip(count: late.length, amount: late.fold(0, (a, o) => a + o.overdueAmount), onTap: onSeeAll)
         else
           Row(children: [
             Icon(Icons.check_circle_rounded, size: 18, color: paidInk(context)),
@@ -148,7 +148,7 @@ class _WhoOwes extends StatelessWidget {
         for (final (i, o) in sorted.take(4).indexed)
           Padding(
             padding: EdgeInsets.only(top: i == 0 ? 6 : 10),
-            child: CustomerRow(name: o.name, owed: o.owed, days: o.days, overdue: o.overdue, onTap: () => showPersonSheet(context, o.name)),
+            child: CustomerRow(name: o.name, owed: o.owed, days: o.days, overdue: o.overdue, overdueAmount: o.overdueAmount, onTap: () => showPersonSheet(context, o.name)),
           ),
       ],
     ]);
@@ -200,7 +200,7 @@ class _Hero extends StatelessWidget {
           ]),
         ),
         const SizedBox(height: 16),
-        SplitBar(onDark: true, height: 16, parts: [SplitPart(cash.clamp(0, 1 << 40).toDouble(), Colors.white), SplitPart(owed.toDouble(), const Color(0xFFFF9C8A), hollow: true)]),
+        SplitBar(onDark: true, height: 16, parts: [SplitPart(cash.clamp(0, 1000000000000).toDouble(), Colors.white), SplitPart(owed.toDouble(), const Color(0xFFFF9C8A), hollow: true)]),
         const SizedBox(height: 16),
         Row(children: [
           Expanded(child: _Leg('Cash in hand', cash, Colors.white, false)),
