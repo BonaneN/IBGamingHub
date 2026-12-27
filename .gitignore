@@ -55,3 +55,7 @@ backend/.pytest_cache/
 node_modules/
 .env
 .env.*
+
+# Cloudflare deploy staging
+edge/dist/
+.wrangler/

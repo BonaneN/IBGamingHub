@@ -68,14 +68,14 @@ The sign-in screen shows exactly two profiles, **RWIGEMA** and **IBRAH**. Each p
    - `CRON_SECRET` another random text (Vercel sends it with the nightly training call)
 4. **Website changes**: `scripts/build_web.sh` rebuilds the Flutter site into `public/`.
 
-## If your network blocks `vercel.app` (Airtel): free Cloudflare front door
+## Cloudflare: where the site lives (works where `vercel.app` is blocked)
 
-`edge/worker.js` is a tiny Cloudflare Worker that passes every request to the Vercel site. Cloudflare's `workers.dev` addresses load on networks where `vercel.app` does not. Same app, same database, same nightly training; free (100,000 requests a day).
+The site (the app, `/admin`, `/predictions`) is served by Cloudflare at `https://ib-gaming-hub.rbonane336.workers.dev`. The Worker in `edge/worker.js` sends every `/api/*` call on to the Python backend on Vercel, which keeps the Neon database and the nightly training. Free plan; no domain needed.
 
-1. cloudflare.com -> sign up (free, no card) -> Workers & Pages -> Create -> Worker -> name it `ib-hub` -> Deploy, then **Edit code**, paste all of `edge/worker.js`, Deploy.
-2. Worker -> Settings -> Variables: `UPSTREAM` = your Vercel address (`https://ib-gaming-hub.vercel.app`), `PROXY_SECRET` = a long random text.
-3. On Vercel add the same `PROXY_SECRET` (Project -> Settings -> Environment Variables) and redeploy. This lets the app see each person's real address, so the wrong-code limit stays per person.
-4. Use `https://ib-hub.<your-name>.workers.dev` everywhere: on phones and in the browser.
+- **Auto-deploy:** every push to `main` that passes CI runs the `deploy` job in `.github/workflows/ci.yml` (`edge/deploy.sh`: copies `backend/public` and `edge/_headers` to `edge/dist`, then `wrangler deploy`). GitHub secrets `CLOUDFLARE_API_TOKEN` (a token limited to Workers) and `CLOUDFLARE_ACCOUNT_ID`.
+- **By hand:** `CLOUDFLARE_API_TOKEN=... CLOUDFLARE_ACCOUNT_ID=... edge/deploy.sh`.
+- **Settings:** `edge/wrangler.jsonc` (`UPSTREAM` = the Vercel address); the secret `PROXY_SECRET` lives on the Worker. Put the same `PROXY_SECRET` on Vercel (Project -> Settings -> Environment Variables) and redeploy, so the wrong-code limit stays per person.
+- **Why the backend is still on Vercel:** the free Worker limit is about 10 ms of CPU per request, and the code check (`scrypt`) and the training need more. Moving the Python backend to Workers needs the paid plan.
 
 ## The predictions (owner only: `/predictions/`)
 
