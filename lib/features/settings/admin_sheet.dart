@@ -136,14 +136,14 @@ class _AdminSheetState extends ConsumerState<_AdminSheet> {
             const SizedBox(height: 16),
             AppButton(label: 'Try again', onTap: () { setState(() => step = 'loading'); _load(); }),
           ] else ...[
-            CodeSlots(length: code.length, bad: bad, ok: false),
+            Center(child: CodeSlots(length: code.length, bad: bad, ok: false)),
             SizedBox(height: 28, child: Center(child: (busy || loading) && !bad ? Row(mainAxisSize: MainAxisSize.min, children: [
               const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2.4)),
               const SizedBox(width: 10),
               Text(loading ? 'Checking…' : 'Opening the dashboard…', style: TextStyle(color: b.muted, fontWeight: FontWeight.w700, fontSize: 13.5)),
             ]) : Text(message ?? '', textAlign: TextAlign.center, style: TextStyle(color: bad ? b.o : b.muted, fontWeight: FontWeight.w700, fontSize: 13.5)))),
             const SizedBox(height: 6),
-            Opacity(opacity: loading ? .45 : 1, child: SymbolPad(onTap: _tap, onBack: _back, enabled: !busy && !loading)),
+            Center(child: Opacity(opacity: loading ? .45 : 1, child: SymbolPad(onTap: _tap, onBack: _back, enabled: !busy && !loading))),
             if (step == 'enter')
               Padding(
                 padding: const EdgeInsets.only(top: 14),

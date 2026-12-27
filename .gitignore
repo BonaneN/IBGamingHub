@@ -59,3 +59,4 @@ node_modules/
 # Cloudflare deploy staging
 edge/dist/
 .wrangler/
+tool/brand/build/

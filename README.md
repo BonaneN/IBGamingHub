@@ -79,6 +79,10 @@ The site (the app, `/admin`, `/predictions`) is served by Cloudflare Pages at **
 - The old Worker `ib-gaming-hub.<account>.workers.dev` now only redirects to the Pages address.
 - **The Vercel address redirects too:** `backend/vercel.json` sends every page and file of `ib-gaming-hub.vercel.app` to `ibg-hub.pages.dev` (temporary 307). `/api/*` is left alone on purpose: the Cloudflare front door calls it there, so redirecting it would loop. To undo, delete the `redirects` block.
 
+## Brand art (logo, icons, loader)
+
+`python3 tool/brand/make_brand.py` rebuilds the home-screen and tab icons, the admin login logo and the loader's controller cut-out from `tool/brand/src/` (needs numpy, opencv-python-headless and pillow, plus the Chromium that Playwright installs). The controller is a CC0 photo, "DualSense Edge Controller" on Wikimedia Commons, so it needs no credit. The hub picture in the logo is the one the owner supplied. The lettering is Orbitron (SIL Open Font License).
+
 ## The predictions (owner only: `/predictions/`)
 
 - Every night (22:00 Kigali) the model retrains from scratch on all income entered so far, saves its predictions for the next 7 days, and logs the run. You can also press **Train now**.

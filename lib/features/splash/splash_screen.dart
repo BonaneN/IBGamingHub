@@ -103,23 +103,21 @@ class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMix
       child: Theme(
         data: buildTheme(Brightness.dark),
         child: Scaffold(
-          backgroundColor: b.bg,
+          backgroundColor: Colors.black,
           body: AnimatedBuilder(
             animation: Listenable.merge([_load, _loop, _intro]),
             builder: (context, _) {
               final p = _load.value;
               final done = p >= 1;
               return Stack(children: [
-                const Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(gradient: RadialGradient(center: Alignment(0, -.5), radius: 1.2, colors: [Color(0xFF26338F), Color(0xFF0B0F20)])))),
+                const Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(gradient: RadialGradient(center: Alignment(0, -.2), radius: 1.0, colors: [Color(0xFF14151B), Colors.black])))),
                 Positioned.fill(child: CustomPaint(painter: _SpeedLines(_loop.value))),
                 const Positioned.fill(child: DriftingShapes()),
                 SafeArea(
                   child: Column(children: [
                     const SizedBox(height: 18),
                     _Tag(t: _loop.value),
-                    const Spacer(flex: 3),
-                    _Banner(intro: _intro.value, shine: _loop.value),
-                    const Spacer(flex: 3),
+                    Expanded(child: Center(child: FittedBox(fit: BoxFit.scaleDown, child: _Banner(intro: _intro.value, shine: _loop.value)))),
                     SizedBox(
                       height: 150,
                       child: AnimatedSwitcher(
@@ -172,48 +170,72 @@ class _Tag extends StatelessWidget {
   }
 }
 
-/// The hub's banner: the four shapes pop in one by one, then the name with a moving shine.
+/// The hub's banner: a real DualSense with the four symbols lighting up around it, then the name.
 class _Banner extends StatelessWidget {
   const _Banner({required this.intro, required this.shine});
   final double intro, shine;
 
+  static const _kinds = ['t', 'o', 'x', 's'];
+  // top, right, bottom, left of the pad, in a 290 x 252 stage
+  static const _spots = [Offset(126, 2), Offset(250, 105), Offset(126, 212), Offset(2, 105)];
+
   @override
   Widget build(BuildContext context) {
     final b = Brand.dark;
-    const kinds = ['t', 'o', 'x', 's'];
-    double step(int i) => Curves.elasticOut.transform(((intro * 1.6 - i * .22)).clamp(0.0, 1.0));
+    double step(int i) => Curves.elasticOut.transform((intro * 1.6 - i * .22).clamp(0.0, 1.0));
+    final pad = Curves.easeOut.transform((intro * 1.8).clamp(0.0, 1.0));
     final title = Curves.easeOut.transform(((intro - .45) / .55).clamp(0.0, 1.0));
+    const wm = TextStyle(fontFamily: 'Orbitron', fontVariations: [FontVariation('wght', 900)], fontSize: 28, letterSpacing: 2, height: 1, color: Colors.white);
     return Column(children: [
-      Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-        for (var i = 0; i < 4; i++)
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 9),
-            child: Transform.scale(
-              scale: step(i).clamp(0.0, 1.3),
-              child: Container(
-                width: 62, height: 62, alignment: Alignment.center,
-                decoration: BoxDecoration(shape: BoxShape.circle, color: b.shape(kinds[i]).withValues(alpha: .16), boxShadow: [BoxShadow(color: b.shape(kinds[i]).withValues(alpha: .35), blurRadius: 22)]),
-                child: Transform.translate(offset: Offset(0, math.sin((shine * 2 + i * .25) * math.pi * 2) * 2.5), child: ShapeMark(kinds[i], size: 36)),
+      SizedBox(
+        width: 290, height: 252,
+        child: Stack(children: [
+          Positioned(
+            left: 50, top: 62 + math.sin(shine * math.pi * 2) * -4, width: 190,
+            child: Opacity(
+              opacity: pad,
+              child: Transform.scale(
+                scale: .9 + .1 * pad,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(boxShadow: [BoxShadow(color: b.x.withValues(alpha: .16), blurRadius: 46, spreadRadius: -6)]),
+                  child: Image.asset('assets/brand/controller.png', width: 190, filterQuality: FilterQuality.medium, semanticLabel: 'PlayStation controller'),
+                ),
               ),
             ),
           ),
-      ]),
-      const SizedBox(height: 26),
+          for (var i = 0; i < 4; i++)
+            Positioned(
+              left: _spots[i].dx, top: _spots[i].dy,
+              child: Builder(builder: (_) {
+                final k = math.sin((shine * 2 - i * .25) * math.pi * 2) * .5 + .5;
+                final c = b.shape(_kinds[i]);
+                return Transform.scale(
+                  scale: step(i).clamp(0.0, 1.3) * (.92 + .16 * k),
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(shape: BoxShape.circle, boxShadow: [BoxShadow(color: c.withValues(alpha: .15 + .45 * k), blurRadius: 12 + 14 * k, spreadRadius: -2)]),
+                    child: Opacity(opacity: .45 + .55 * k, child: ShapeMark(_kinds[i], size: 38)),
+                  ),
+                );
+              }),
+            ),
+        ]),
+      ),
+      const SizedBox(height: 18),
       Opacity(
         opacity: title,
         child: Transform.translate(
           offset: Offset(0, (1 - title) * 18),
-          child: ShaderMask(
-            blendMode: BlendMode.srcIn,
-            shaderCallback: (r) {
-              final x = -1 + shine * 3;
-              return LinearGradient(begin: Alignment(x - .6, 0), end: Alignment(x + .6, 0), colors: const [Colors.white, Color(0xFF9FB4FF), Colors.white], stops: const [0, .5, 1]).createShader(r);
-            },
-            child: const Text('IB GAMING HUB', style: TextStyle(fontSize: 36, fontWeight: FontWeight.w900, fontStyle: FontStyle.italic, letterSpacing: 1.5, color: Colors.white, height: 1)),
+          child: Transform(
+            transform: Matrix4.skewX(-.12),
+            alignment: Alignment.center,
+            child: Text.rich(
+              TextSpan(children: [TextSpan(text: 'IB', style: wm.copyWith(color: const Color(0xFF5B8CFF))), const TextSpan(text: ' GAMING HUB')]),
+              style: wm.copyWith(shadows: [Shadow(color: const Color(0xFF4682FF).withValues(alpha: .45 + .25 * math.sin(shine * math.pi * 2)), blurRadius: 16)]),
+            ),
           ),
         ),
       ),
-      const SizedBox(height: 10),
+      const SizedBox(height: 12),
       Opacity(opacity: title, child: Container(height: 3, width: 150 * title, decoration: BoxDecoration(borderRadius: BorderRadius.circular(9), gradient: LinearGradient(colors: [b.t, b.x, b.o, b.s])))),
       const SizedBox(height: 12),
       Opacity(opacity: title, child: const Text('MANAGEMENT EDITION', style: TextStyle(color: Colors.white54, fontSize: 12, fontWeight: FontWeight.w800, letterSpacing: 4))),
