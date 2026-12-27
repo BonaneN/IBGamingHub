@@ -71,7 +71,7 @@ jobs:
 
   # Every push to main that passes the checks goes live on Cloudflare (the site is the committed backend/public build).
   deploy:
-    name: Deploy to Cloudflare
+    name: Deploy to Cloudflare Pages
     needs: [scan, app, backend]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest

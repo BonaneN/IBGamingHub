@@ -1,5 +1,5 @@
-// IB Hub front door on Cloudflare: serves the site from static assets and forwards /api/* to the Python backend.
-// Variables: UPSTREAM (the backend URL). Secret: PROXY_SECRET (same value on the backend, so wrong-code limits stay per person).
+// IB Hub front door on Cloudflare Pages: the site is static files, and only /api/* runs this (see _routes.json).
+// Pages settings: UPSTREAM (the backend URL), PROXY_SECRET (same value on the backend, so wrong-code limits stay per person).
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);

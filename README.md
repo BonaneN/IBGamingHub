@@ -68,14 +68,15 @@ The sign-in screen shows exactly two profiles, **RWIGEMA** and **IBRAH**. Each p
    - `CRON_SECRET` another random text (Vercel sends it with the nightly training call)
 4. **Website changes**: `scripts/build_web.sh` rebuilds the Flutter site into `public/`.
 
-## Cloudflare: where the site lives (works where `vercel.app` is blocked)
+## Cloudflare Pages: where the site lives (works where `vercel.app` is blocked)
 
-The site (the app, `/admin`, `/predictions`) is served by Cloudflare at `https://ib-gaming-hub.rbonane336.workers.dev`. The Worker in `edge/worker.js` sends every `/api/*` call on to the Python backend on Vercel, which keeps the Neon database and the nightly training. Free plan; no domain needed.
+The site (the app, `/admin`, `/predictions`) is served by Cloudflare Pages at **https://ibg-hub.pages.dev**. `edge/_worker.js` runs only for `/api/*` (see `edge/_routes.json`) and sends those calls on to the Python backend on Vercel, which keeps the Neon database and the nightly training. Free plan; no domain needed.
 
-- **Auto-deploy:** every push to `main` that passes CI runs the `deploy` job in `.github/workflows/ci.yml` (`edge/deploy.sh`: copies `backend/public` and `edge/_headers` to `edge/dist`, then `wrangler deploy`). GitHub secrets `CLOUDFLARE_API_TOKEN` (a token limited to Workers) and `CLOUDFLARE_ACCOUNT_ID`.
+- **Auto-deploy:** every push to `main` that passes CI runs the `deploy` job in `.github/workflows/ci.yml` (`edge/deploy.sh`: copies `backend/public` and the `edge/` files to `edge/dist`, then `wrangler pages deploy`). GitHub secrets: `CLOUDFLARE_API_TOKEN` (limited to Pages) and `CLOUDFLARE_ACCOUNT_ID`.
 - **By hand:** `CLOUDFLARE_API_TOKEN=... CLOUDFLARE_ACCOUNT_ID=... edge/deploy.sh`.
-- **Settings:** `edge/wrangler.jsonc` (`UPSTREAM` = the Vercel address); the secret `PROXY_SECRET` lives on the Worker. Put the same `PROXY_SECRET` on Vercel (Project -> Settings -> Environment Variables) and redeploy, so the wrong-code limit stays per person.
-- **Why the backend is still on Vercel:** the free Worker limit is about 10 ms of CPU per request, and the code check (`scrypt`) and the training need more. Moving the Python backend to Workers needs the paid plan.
+- **Settings** live on the Pages project (Cloudflare dashboard -> Workers & Pages -> ibg-hub -> Settings -> Variables): `UPSTREAM` (the Vercel address) and the secret `PROXY_SECRET`. Put the same `PROXY_SECRET` on Vercel (Project -> Settings -> Environment Variables) and redeploy, so the wrong-code limit stays per person.
+- **Why the backend is still on Vercel:** the free limit is about 10 ms of CPU per request, and the code check (`scrypt`) and the training need more. Moving the Python backend to Cloudflare needs the paid plan.
+- The old Worker `ib-gaming-hub.<account>.workers.dev` now only redirects to the Pages address.
 
 ## The predictions (owner only: `/predictions/`)
 
