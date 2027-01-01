@@ -112,7 +112,6 @@ class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMix
               return Stack(children: [
                 const Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(gradient: RadialGradient(center: Alignment(0, -.2), radius: 1.0, colors: [Color(0xFF141416), Colors.black])))),
                 Positioned.fill(child: CustomPaint(painter: _SpeedLines(_loop.value))),
-                const Positioned.fill(child: DriftingShapes()),
                 SafeArea(
                   child: Column(children: [
                     const SizedBox(height: 18),
@@ -170,57 +169,67 @@ class _Tag extends StatelessWidget {
   }
 }
 
-/// The hub's banner: a real DualSense with the four symbols lighting up around it, then the name.
+/// The hub's banner: a real DualSense floating in an orbit ring. A light circles the ring and wakes each symbol as it passes.
 class _Banner extends StatelessWidget {
   const _Banner({required this.intro, required this.shine});
   final double intro, shine;
 
   static const _kinds = ['t', 'o', 'x', 's'];
-  // top, right, bottom, left of the pad, in a 290 x 252 stage
-  static const _spots = [Offset(126, 2), Offset(250, 105), Offset(126, 212), Offset(2, 105)];
+  static const _angles = [-math.pi / 2, 0.0, math.pi / 2, math.pi]; // top, right, bottom, left
+  static const _w = 340.0, _h = 352.0, _r = 146.0;
+  static const _c = Offset(_w / 2, 178);
 
   @override
   Widget build(BuildContext context) {
     final b = Brand.dark;
     double step(int i) => Curves.elasticOut.transform((intro * 1.6 - i * .22).clamp(0.0, 1.0));
-    final pad = Curves.easeOut.transform((intro * 1.8).clamp(0.0, 1.0));
+    final pad = Curves.easeOutCubic.transform((intro * 1.7).clamp(0.0, 1.0));
+    final ring = Curves.easeOut.transform((intro * 2).clamp(0.0, 1.0));
     final title = Curves.easeOut.transform(((intro - .45) / .55).clamp(0.0, 1.0));
+    final head = -math.pi / 2 + shine * math.pi * 2;
     const wm = TextStyle(fontFamily: 'Orbitron', fontVariations: [FontVariation('wght', 900)], fontSize: 28, letterSpacing: 2, height: 1, color: Colors.white);
     return Column(children: [
       SizedBox(
-        width: 290, height: 252,
+        width: _w, height: _h,
         child: Stack(children: [
+          Positioned.fill(child: CustomPaint(painter: _Orbit(head: head, ring: ring, c: _c, r: _r, glow: b.x))),
           Positioned(
-            left: 50, top: 62 + math.sin(shine * math.pi * 2) * -4, width: 190,
+            left: _c.dx - 120, top: _c.dy - 109 + math.sin(shine * math.pi * 2) * -5, width: 240,
             child: Opacity(
               opacity: pad,
-              child: Transform.scale(
-                scale: .9 + .1 * pad,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(boxShadow: [BoxShadow(color: b.x.withValues(alpha: .16), blurRadius: 46, spreadRadius: -6)]),
-                  child: Image.asset('assets/brand/controller.png', width: 190, filterQuality: FilterQuality.medium, semanticLabel: 'PlayStation controller'),
+              child: Transform.rotate(
+                angle: math.sin(shine * math.pi * 2) * .022 - .03,
+                child: Transform.scale(
+                  scale: .86 + .14 * pad,
+                  child: Image.asset('assets/brand/controller.png', width: 240, filterQuality: FilterQuality.high, semanticLabel: 'PlayStation controller'),
                 ),
               ),
             ),
           ),
           for (var i = 0; i < 4; i++)
             Positioned(
-              left: _spots[i].dx, top: _spots[i].dy,
+              left: _c.dx + math.cos(_angles[i]) * _r - 24, top: _c.dy + math.sin(_angles[i]) * _r - 24,
               child: Builder(builder: (_) {
-                final k = math.sin((shine * 2 - i * .25) * math.pi * 2) * .5 + .5;
-                final c = b.shape(_kinds[i]);
+                final d = (head - _angles[i]) % (math.pi * 2);
+                final k = math.exp(-d * 1.7);
+                final col = b.shape(_kinds[i]);
                 return Transform.scale(
-                  scale: step(i).clamp(0.0, 1.3) * (.92 + .16 * k),
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(shape: BoxShape.circle, boxShadow: [BoxShadow(color: c.withValues(alpha: .15 + .45 * k), blurRadius: 12 + 14 * k, spreadRadius: -2)]),
-                    child: Opacity(opacity: .45 + .55 * k, child: ShapeMark(_kinds[i], size: 38)),
+                  scale: step(i).clamp(0.0, 1.3) * (.94 + .12 * k),
+                  child: Container(
+                    width: 48, height: 48, alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle, color: const Color(0xFF09090B),
+                      border: Border.all(color: col.withValues(alpha: .28 + .72 * k), width: 1.8),
+                      boxShadow: [BoxShadow(color: col.withValues(alpha: .1 + .5 * k), blurRadius: 10 + 20 * k, spreadRadius: -1)],
+                    ),
+                    child: Opacity(opacity: .5 + .5 * k, child: ShapeMark(_kinds[i], size: 24)),
                   ),
                 );
               }),
             ),
         ]),
       ),
-      const SizedBox(height: 18),
+      const SizedBox(height: 8),
       Opacity(
         opacity: title,
         child: Transform.translate(
@@ -241,6 +250,35 @@ class _Banner extends StatelessWidget {
       Opacity(opacity: title, child: const Text('MANAGEMENT EDITION', style: TextStyle(color: Colors.white54, fontSize: 12, fontWeight: FontWeight.w800, letterSpacing: 4))),
     ]);
   }
+}
+
+/// Spotlight, floor glow, the orbit ring and the light that travels round it.
+class _Orbit extends CustomPainter {
+  _Orbit({required this.head, required this.ring, required this.c, required this.r, required this.glow});
+  final double head, ring, r;
+  final Offset c;
+  final Color glow;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Rect.fromCircle(center: c, radius: r);
+    canvas.drawCircle(c, r * .98, Paint()..shader = RadialGradient(colors: [Colors.white.withValues(alpha: .09 * ring), glow.withValues(alpha: .05 * ring), Colors.transparent], stops: const [0, .55, 1]).createShader(rect));
+    final floor = Rect.fromCenter(center: c + const Offset(0, 112), width: 230, height: 30);
+    canvas.drawOval(floor, Paint()..color = glow.withValues(alpha: .35 * ring)..maskFilter = const MaskFilter.blur(BlurStyle.normal, 16));
+    canvas.drawCircle(c, r, Paint()..style = PaintingStyle.stroke..strokeWidth = 1.4..color = Colors.white.withValues(alpha: .14 * ring));
+    canvas.drawCircle(c, r - 10, Paint()..style = PaintingStyle.stroke..strokeWidth = .8..color = Colors.white.withValues(alpha: .06 * ring));
+    const sweep = 1.25;
+    final arc = SweepGradient(startAngle: 0, endAngle: sweep, colors: [glow.withValues(alpha: 0), glow, Colors.white], stops: const [0, .8, 1], transform: GradientRotation(head - sweep));
+    for (final (w, blur) in [(9.0, 9.0), (2.6, 0.0)]) {
+      canvas.drawArc(rect, head - sweep, sweep, false, Paint()
+        ..style = PaintingStyle.stroke..strokeWidth = w..strokeCap = StrokeCap.round
+        ..shader = arc.createShader(rect)..maskFilter = blur > 0 ? MaskFilter.blur(BlurStyle.normal, blur) : null
+        ..color = Colors.white.withValues(alpha: ring));
+    }
+  }
+
+  @override
+  bool shouldRepaint(_Orbit o) => o.head != head || o.ring != ring;
 }
 
 /// Segmented loading bar, percentage and a status line that changes as it fills.

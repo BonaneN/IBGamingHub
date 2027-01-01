@@ -81,7 +81,7 @@ The site (the app, `/admin`, `/predictions`) is served by Cloudflare Pages at **
 
 ## Brand art (logo, icons, loader)
 
-`python3 tool/brand/make_brand.py` rebuilds the home-screen and tab icons, the admin login logo and the loader's controller cut-out from `tool/brand/src/` (needs numpy, opencv-python-headless and pillow, plus the Chromium that Playwright installs). The controller is a CC0 photo, "DualSense Edge Controller" on Wikimedia Commons, so it needs no credit. The hub picture in the logo is the one the owner supplied. The lettering is Orbitron (SIL Open Font License).
+`python3 tool/brand/make_brand.py` rebuilds the home-screen and tab icons, the admin login logo and the loader's controller cut-out from `tool/brand/src/` (needs numpy, opencv-python-headless and pillow, plus the Chromium that Playwright installs). The controller is a CC0 photo, "DualSense Wireless Controller Cobalt Blue" on Wikimedia Commons, so it needs no credit. The hub picture in the logo is the one the owner supplied. The lettering is Orbitron (SIL Open Font License).
 
 ## The predictions (owner only: `/predictions/`)
 

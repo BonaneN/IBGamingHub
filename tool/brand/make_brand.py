@@ -4,7 +4,7 @@
 Run from ibg_hub/ with numpy, opencv-python-headless and pillow importable:
   python3 tool/brand/make_brand.py
 
-Inputs  (tool/brand/src): dualsense-edge-cc0.jpg (a CC0 photo of a DualSense), logo-reference.png (the hub picture).
+Inputs  (tool/brand/src): dualsense-cobalt-cc0.jpg (a CC0 studio photo of a DualSense), logo-reference.png (the hub picture).
 Outputs: assets/brand/controller.png (cut-out photo for the loader), web/brand/logo.png (login lockup),
          web/icons/*.png, web/favicon.png (home-screen and tab icons).
 """
@@ -24,29 +24,36 @@ os.makedirs(BUILD, exist_ok=True)
 
 
 def cut_controller() -> str:
-    """Cuts the pad out of its photo (GrabCut, then mirrored so both sides match) and saves a trimmed RGBA png."""
-    im = cv2.imread(os.path.join(SRC, "dualsense-edge-cc0.jpg"))
+    """Cuts the pad out of its studio photo (colour threshold, then GrabCut for the edge) and saves a trimmed RGBA png."""
+    im = cv2.imread(os.path.join(SRC, "dualsense-cobalt-cc0.jpg"))
     h, w = im.shape[:2]
+    hsv = cv2.cvtColor(im, cv2.COLOR_BGR2HSV)
+    fg = ((hsv[..., 1] > 70) | (hsv[..., 2] < 120)).astype(np.uint8)
+    fg = cv2.morphologyEx(fg, cv2.MORPH_CLOSE, np.ones((15, 15), np.uint8))
+    n, lab, st, _ = cv2.connectedComponentsWithStats(fg)
+    fg = (lab == 1 + np.argmax(st[1:, 4])).astype(np.uint8)
+    cnts, _ = cv2.findContours(fg, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+    fg[:] = 0
+    cv2.drawContours(fg, cnts, -1, 1, -1)
     mask = np.full((h, w), cv2.GC_PR_BGD, np.uint8)
-    mask[:6, :] = mask[-6:, :] = mask[:, :6] = mask[:, -6:] = cv2.GC_BGD
-    mask[int(h * .06):int(h * .97), int(w * .04):int(w * .96)] = cv2.GC_PR_FGD
-    mask[int(h * .22):int(h * .7), int(w * .22):int(w * .78)] = cv2.GC_FGD
-    cv2.grabCut(im, mask, None, np.zeros((1, 65)), np.zeros((1, 65)), 8, cv2.GC_INIT_WITH_MASK)
-    a = np.where((mask == cv2.GC_FGD) | (mask == cv2.GC_PR_FGD), 255, 0).astype(np.uint8)
-    best = None
-    for c in range(500, 535):
-        f = cv2.warpAffine(a[:, ::-1].copy(), np.float32([[1, 0, 2 * c - (w - 1)], [0, 1, 0]]), (w, h))
-        s = (np.minimum(a, f) > 127).sum() - .5 * (np.abs(a.astype(int) - f.astype(int)) > 127).sum()
-        if best is None or s > best[0]:
-            best = (s, f)
-    m = np.minimum(a, best[1])
-    m = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((5, 5), np.uint8))
-    n, lab, st, _ = cv2.connectedComponentsWithStats((m > 127).astype(np.uint8))
-    m = np.where(lab == 1 + np.argmax(st[1:, 4]), m, 0).astype(np.uint8)
-    m = cv2.erode(m, np.ones((3, 3), np.uint8))
-    m = cv2.GaussianBlur(m, (0, 0), 1.0)
-    ys, xs = np.where(m > 8)
-    out = np.dstack([im, m])[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+    mask[cv2.dilate(fg, np.ones((21, 21), np.uint8)) == 0] = cv2.GC_BGD
+    mask[fg == 1] = cv2.GC_PR_FGD
+    mask[cv2.erode(fg, np.ones((21, 21), np.uint8)) == 1] = cv2.GC_FGD
+    small, ms = cv2.resize(im, (w // 2, h // 2)), cv2.resize(mask, (w // 2, h // 2), interpolation=cv2.INTER_NEAREST)
+    cv2.grabCut(small, ms, None, np.zeros((1, 65)), np.zeros((1, 65)), 5, cv2.GC_INIT_WITH_MASK)
+    a = cv2.resize(np.where((ms == 1) | (ms == 3), 255, 0).astype(np.uint8), (w, h), interpolation=cv2.INTER_LINEAR)
+    a = cv2.morphologyEx(a, cv2.MORPH_OPEN, np.ones((5, 5), np.uint8))
+    n, lab, st, _ = cv2.connectedComponentsWithStats((a > 127).astype(np.uint8))
+    a = np.where(lab == 1 + np.argmax(st[1:, 4]), 255, 0).astype(np.uint8)
+    # the photo's soft shadow clings to the edge: drop pale grey pixels near the outline
+    edge = cv2.distanceTransform((a > 127).astype(np.uint8), cv2.DIST_L2, 5) < 48
+    a[edge & (hsv[..., 1] < 70) & (hsv[..., 2] > 95)] = 0
+    a = cv2.morphologyEx(a, cv2.MORPH_OPEN, np.ones((7, 7), np.uint8))
+    n, lab, st, _ = cv2.connectedComponentsWithStats((a > 127).astype(np.uint8))
+    a = np.where(lab == 1 + np.argmax(st[1:, 4]), 255, 0).astype(np.uint8)
+    a = cv2.GaussianBlur(cv2.erode(a, np.ones((3, 3), np.uint8)), (0, 0), 1.4)
+    ys, xs = np.where(a > 8)
+    out = np.dstack([im, a])[max(0, ys.min() - 6):ys.max() + 6, max(0, xs.min() - 6):xs.max() + 6]
     out = cv2.resize(out, (760, round(760 * out.shape[0] / out.shape[1])), interpolation=cv2.INTER_AREA)
     path = os.path.join(ROOT, "assets", "brand", "controller.png")
     cv2.imwrite(path, out, [cv2.IMWRITE_PNG_COMPRESSION, 9])
@@ -121,7 +128,7 @@ def mini(ctrl: str, size: int, rounded: bool, pad: float = 0) -> str:
     """Tab icon: only the real pad on black with a blue glow, because words do not read at 32px."""
     s = size
     return HEAD + f"""<body style="width:{s}px;height:{s}px;background:#000"><div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 62%,rgba(50,110,255,.55),transparent 62%),#000;{'border-radius:%dpx;' % round(s * .225) if rounded else ''}overflow:hidden">
-<img src="file://{ctrl}" style="position:absolute;left:{(.1 + pad) * s}px;width:{(.8 - 2 * pad) * s}px;top:{(.5 - (.8 - 2 * pad) * .31) * s}px;filter:drop-shadow(0 {s * .03}px {s * .05}px rgba(0,0,0,.8))"></div>"""
+<img src="file://{ctrl}" style="position:absolute;left:{(.11 + pad) * s}px;width:{(.78 - 2 * pad) * s}px;top:{(.5 - (.78 - 2 * pad) * .45) * s}px;filter:drop-shadow(0 {s * .03}px {s * .05}px rgba(0,0,0,.8))"></div>"""
 
 
 if __name__ == "__main__":
