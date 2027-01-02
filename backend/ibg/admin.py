@@ -365,6 +365,35 @@ def settings_save(api: Api, user: dict, body: dict) -> Result:
     return ok(settings=new)
 
 
+def legacy_list(api: Api) -> dict:
+    rows = api.db.query(
+        """select id, who, amount, original, loan_date::text as loan_date, note, created_by, created_at, carried_on::text as carried_on
+             from legacy_debts order by lower(who), loan_date, created_at""")
+    people: dict[str, dict] = {}
+    for r in rows:
+        g = people.setdefault(r["who"].lower(), {"name": r["who"], "owed": 0, "items": []})
+        g["owed"] += r["amount"]
+        g["items"].append({"id": r["id"], "amount": r["amount"], "original": r["original"], "date": r["loan_date"], "note": r["note"],
+                           "enteredBy": r["created_by"], "enteredAt": r["created_at"]})
+    groups = sorted(people.values(), key=lambda g: -g["owed"])
+    return {"people": groups, "total": sum(g["owed"] for g in groups), "count": len(rows), "since": rows[0]["carried_on"] if rows else None}
+
+
+def legacy_delete(api: Api, user: dict, body: dict) -> Result:
+    """Remove one old debt (by id) or all of one customer's (by name). Logged, and the original rows stay in the archive."""
+    if isinstance(body.get("id"), str) and body["id"]:
+        rows = api.db.query("delete from legacy_debts where id = %s returning who, amount", (body["id"],))
+    elif isinstance(body.get("who"), str) and body["who"]:
+        rows = api.db.query("delete from legacy_debts where lower(who) = lower(%s) returning who, amount", (body["who"],))
+    else:
+        return fail(400, "rule", "Choose which old debt to delete.")
+    if not rows:
+        return fail(404, "rule", "That old debt was already deleted.")
+    total = sum(r["amount"] for r in rows)
+    api.log_admin(user, f"deleted {len(rows)} old debt{'s' if len(rows) > 1 else ''} of {rows[0]['who']} ({total:,} RWF)")
+    return ok(**legacy_list(api))
+
+
 def handle(api: Api, body) -> Result:
     try:
         if not isinstance(body, dict):
@@ -435,6 +464,10 @@ def handle(api: Api, body) -> Result:
         if action == "recurring_stop":  # stopped, not erased
             api.db.query("update recurring set active = false where id = %s", (body.get("id"),))
             return ok(**overview(api))
+        if action == "legacy":
+            return ok(**legacy_list(api))
+        if action == "legacy_delete":
+            return legacy_delete(api, user, body)
         if action == "activity":
             return ok(**activity(api, body))
         if action == "resend":

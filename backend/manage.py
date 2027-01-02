@@ -6,6 +6,8 @@
   python manage.py invite RWIGEMA        # prints the setup code to give that person
   python manage.py train                 # train now (also runs every night on Vercel)
   python manage.py import-sheet <apps-script-url> <old-pin>
+  python manage.py backup <folder>                  # CSV copies of the books (no codes or hashes)
+  python manage.py fresh-start 2027-01-01 [--yes]   # clear the books from that day; old unpaid loans go to the admin-only "Old debts"
 """
 import sys
 import time
@@ -35,6 +37,35 @@ def main(argv: list[str]) -> int:
             from ibg.core import Api
             import os
             print(admin.train_now(Api(db, os.environ.get("SESSION_SECRET", "x" * 16))))
+        elif cmd == "backup" and args:
+            import csv, os
+            os.makedirs(args[0], exist_ok=True)
+            for t in ("users_public", "people", "entries", "activity", "settings", "recurring", "legacy_debts"):
+                q = "select name, role, avatar is not null as has_avatar from users" if t == "users_public" else f"select * from {t}"
+                try:
+                    rows = db.query(q)
+                except Exception:  # noqa: BLE001  (a table that does not exist yet)
+                    continue
+                with open(os.path.join(args[0], t + ".csv"), "w", newline="") as f:
+                    w = csv.DictWriter(f, fieldnames=list(rows[0]) if rows else ["(empty)"])
+                    w.writeheader()
+                    w.writerows(rows)
+                print(f"{t}: {len(rows)} rows")
+        elif cmd == "fresh-start" and args[:1]:
+            from ibg import fresh
+            from ibg.core import is_ymd
+            if not is_ymd(args[0]):
+                print("Give the start day as YYYY-MM-DD.")
+                return 1
+            migrate(db)
+            p = fresh.plan(db)
+            print("Rows that will be archived and cleared:", p["counts"])
+            print(f"Unpaid loans that move to Old debts: {len(p['debts'])} ({p['owed']:,} RWF)")
+            if "--yes" not in args:
+                print("Dry run only. Add --yes to do it.")
+                return 0
+            fresh.start_afresh(db, args[0], time.time() * 1000)
+            print("Done. The books start afresh on", args[0])
         elif cmd == "import-sheet" and len(args) == 2:
             from scripts.import_sheet import import_sheet
             print(import_sheet(db, args[0], args[1]))

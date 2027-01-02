@@ -92,6 +92,18 @@ STATEMENTS = [
          active boolean not null default true,
          created_at float8 not null
        )""",
+    # Loans carried over from before a fresh start. Only the admin page reads this; the app never sees it.
+    """create table if not exists legacy_debts (
+         id text primary key,
+         who text not null,
+         amount integer not null check (amount > 0),
+         original integer not null,
+         loan_date date not null,
+         note text not null default '',
+         created_by text not null,
+         created_at float8 not null,
+         carried_on date not null
+       )""",
     # The books are never erased: no deleting, and only the "void" fields may ever change.
     """create or replace function entries_no_delete() returns trigger language plpgsql as $$
        begin raise exception 'Entries are never deleted. Void them instead.'; end $$""",

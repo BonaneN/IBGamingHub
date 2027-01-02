@@ -83,6 +83,15 @@ The site (the app, `/admin`, `/predictions`) is served by Cloudflare Pages at **
 
 `python3 tool/brand/make_brand.py` rebuilds the home-screen and tab icons, the admin login logo and the loader's controller cut-out from `tool/brand/src/` (needs numpy, opencv-python-headless and pillow, plus the Chromium that Playwright installs). The controller is a CC0 photo, "DualSense Wireless Controller Cobalt Blue" on Wikimedia Commons, so it needs no credit. The hub picture in the logo is the one the owner supplied. The lettering is Orbitron (SIL Open Font License).
 
+## Starting the books afresh
+
+`python manage.py backup backups/2027-01-01` saves CSV copies first (the folder is gitignored, and codes and hashes are never written). Then `python manage.py fresh-start 2027-01-01` shows what it would do, and adding `--yes` does it, in one transaction:
+
+- Every entry, customer and activity row is copied to `entries_archive`, `people_archive` and `activity_archive`, then cleared. Forecast history is cleared too. Sign-in codes, the business name, categories and recurring costs stay.
+- Loans that are still unpaid (payments clear a customer's oldest loan first) move to `legacy_debts`. Only the admin page shows them (Old debts), with who entered each one and when, and a delete button. Deleting one is written to the activity log.
+- The books start on that day with opening cash 0 (change it in admin Settings), and entries dated before it are refused.
+- It refuses to run twice. Once you no longer need the archive, `drop table entries_archive, people_archive, activity_archive;` removes it for good.
+
 ## The predictions (owner only: `/predictions/`)
 
 - Every night (22:00 Kigali) the model retrains from scratch on all income entered so far, saves its predictions for the next 7 days, and logs the run. You can also press **Train now**.
